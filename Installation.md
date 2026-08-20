@@ -2,10 +2,10 @@
 
 ## Where To Get It
 
-- CurseForge: [warband-pro-companion](https://www.curseforge.com/wow/addons/warband-pro-companion) — search Warband.pro Companion in CurseForge app, WowUp, Ajour, instawow
-- Wago: [warband-pro-companion](https://addons.wago.io/addons/warband-pro-companion) — search in Wago app
-- GitHub: [Releases](https://github.com/warband-pro/addon/releases) — zip `WarbandPro-v1.x.x.zip`
-- WoWInterface: Coming soon
+- GitHub: [Releases](https://github.com/warband-pro/addon/releases) — zip `WarbandPro-v1.x.x.zip`. The only one live right now.
+- CurseForge: [warband-pro-companion](https://www.curseforge.com/wow/addons/warband-pro-companion) — uploaded, page 404s until moderation clears. Then: search Warband.pro Companion in CurseForge app, WowUp, Ajour, instawow
+- Wago: [warband-pro-companion](https://addons.wago.io/addons/warband-pro-companion) — project exists, first upload lands with the next release
+- WoWInterface: no project yet
 
 ## CurseForge (Release)
 
@@ -20,11 +20,11 @@ instawow install github warband-pro/addon       # pre-release
 
 ## Wago
 
-Project `RNLkzbGo` for warband-pro-companion is now set in `WarbandPro.toc`. Packager ships CurseForge, Wago, and WoWI from the same source on `v*` tag.
+Project `RNLkzbGo` set in `WarbandPro.toc`. v1.0.0 and v1.0.1 predate the token wiring, so nothing has reached Wago yet. First upload lands with the next release.
 
 ## WoWI
 
-`X-WoWI-ID` remains `00000` placeholder until the project exists. Release workflow skips a site whose token is not set, with a warning.
+No project, and `X-WoWI-ID` is commented out in `WarbandPro.toc` until there is one. An absent id makes the packager skip the site; a placeholder id with a token set would attempt an upload to a project that does not exist and fail the release instead.
 
 ## Manual (CI Artifact)
 

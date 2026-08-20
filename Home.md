@@ -8,10 +8,10 @@ Retail Midnight 12.1 only. No network calls. Lightweight.
 
 ## Download
 
-- CurseForge: [Warband.pro Companion](https://www.curseforge.com/wow/addons/warband-pro-companion) (ID 1660174)
-- Wago: [Warband.pro Companion](https://addons.wago.io/addons/warband-pro-companion) (ID RNLkzbGo)
-- GitHub Releases: [warband-pro/addon Releases](https://github.com/warband-pro/addon/releases)
-- WoWInterface: Coming soon, `X-WoWI-ID` placeholder
+- GitHub Releases: [warband-pro/addon Releases](https://github.com/warband-pro/addon/releases) — works now
+- CurseForge: [Warband.pro Companion](https://www.curseforge.com/wow/addons/warband-pro-companion) (ID 1660174) — uploaded, page 404s until moderation clears
+- Wago: [Warband.pro Companion](https://addons.wago.io/addons/warband-pro-companion) (ID RNLkzbGo) — project exists, no file uploaded yet
+- WoWInterface: no project yet
 
 ```
 Install -> Log characters -> /warband -> Ctrl+C -> Warband.pro Import -> Done
@@ -19,11 +19,9 @@ Install -> Log characters -> /warband -> Ctrl+C -> Warband.pro Import -> Done
 
 ## Install
 
-```
-CurseForge -> search "Warband.pro Companion" (ID 1660174)
-```
+GitHub Releases -> `WarbandPro-v1.x.x.zip` -> unzip to `_retail_/Interface/AddOns/`
 
-Pre-release: Actions -> CI -> latest artifact zip -> unzip to `_retail_/Interface/AddOns/`
+Store links above are the goal, not the current state. Use Releases until CurseForge moderation clears.
 
 ## Use
 
@@ -32,7 +30,7 @@ Pre-release: Actions -> CI -> latest artifact zip -> unzip to `_retail_/Interfac
 - Warband.pro: hotkey `i` or click `[ Sync / Import ]` -> preview -> confirm
 
 Single-character: `/warband copy current`
-Debug: `/warband status`, `dump`, `clear <name>`
+Debug: `/warband status`, `/warband clear <name>`
 
 ## What It Captures
 

@@ -6,8 +6,7 @@
 /warband                # panel + freshness line
 /warband copy           # bundle wb1! multi-character default
 /warband copy current   # one character
-/warband status
-/warband dump
+/warband status         # counts, bundle size, per-section ages, failures
 /warband clear <name>
 /warband optimize        # prune characters not seen 90d
 ```

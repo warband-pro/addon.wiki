@@ -16,11 +16,17 @@ Expected. `InCombatLockdown()` blocks to avoid taint. Red bar "Cannot export in 
 
 ## String Empty Length 0
 
-- Log alt to capture. Addon snapshots only on events 0.5s throttle. Open bags, bank, vault first time.
+Run `/warband status` first. It names the reason on the `bundle:` line.
+
+**`bundle error: LibDeflate missing`** — affects v1.0.0 and v1.0.1, fixed after. Nothing you can configure around it. Panel says "Could not build the bundle" and the box stays empty even with characters stored.
+
+Cause: another addon registered LibDeflate through LibStub before ours loaded, so our vendored copy returned early and never handed itself to the addon. Common — LibDeflate ships inside a lot of addons. Update to the newest release.
+
+**`bundle: wb1! 0 bytes`, characters stored 0** — nothing captured yet. Log the character, open bags, bank, vault once. Snapshots are event-driven, throttled 0.5s, not on a timer.
 
 ## CurseForge 404
 
-Project 1660174 moderation pending few hours after first upload. GitHub Release v1.0.1 already success.
+Project 1660174 uploaded successfully, page stays 404 until moderation clears after first upload. Use [GitHub Releases](https://github.com/warband-pro/addon/releases) meanwhile.
 
 ## No Minimap Button
 
