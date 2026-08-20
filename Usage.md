@@ -1,83 +1,53 @@
-# Usage — In-Game
+# usage
 
-## One-key flow
-
-`/warband` → edit box auto-focused + auto-selected → <kbd>Ctrl+C</kbd> → second monitor Import.
-
-## Commands
+## copy
 
 ```
-/warband                panel + bundle freshness line
-/warband copy           bundle wb1! (multi-char by default, 4-7KB 6 chars)
-/warband copy current   single-char only (streaming / testing)
-/warband dump           raw json (debug, printed to chat frame)
-/warband clear <name>   prune char from WarbandProDB
-/warband status         debug counts / bundle len / lastSeen
-/warband optimize       prune chars not seen 90d
+/warband         # panel + freshness line
+/warband copy    # bundle wb1! multi char default
+/warband copy current  # one char
+/warband status
+/warband dump
+/warband clear <name>
+/warband optimize   # prune 90d
 ```
 
-## UI
+flow: `/warband` -> auto-focused and highlighted -> ctrl+c. esc closes.
 
-**Trigger:** 
-- AddonCompartment click (`WarbandPro_OnAddonCompartmentClick`)
-- Slash `/warband`
-- Keybind (optional, set in Keybindings → AddOns)
+## ui
 
-**Panel** `WarbandProExportFrame` (520×460, draggable, Esc to close, BackdropTemplate):
+trigger: compartment click, `/warband`, optional keybind.
 
-- Header: freshness summary: `6 chars · freshest 12m ago · Warbank 1h ago (by Vocnar)` — so you know before copying it's not stale
-- Middle: ScrollFrame + EditBox
-  - `SetMultiLine(true)` `SetMaxLetters(0)` (0=no limit)
-  - `SetAutoFocus(true)` + `HighlightText()` on Show — Ctrl-C alone works
-  - `SetFontObject(GameFontHighlightSmall)` mono
-  - `OnEscapePressed` hides frame
-- Bottom: `[ Select All ]` re-highlights, `[ Copy Close ]` closes after (you still do Ctrl-C)
-- Helper text:
-  ```
-  1. Press Ctrl+A then Ctrl+C (auto-selected)
-  2. In warband.pro hit Import (i) or Ctrl+V
-  3. Esc closes this
-  ```
+frame: `WarbandProExportFrame` 520x460, draggable, esc closes.
 
-Why not `StaticPopupDialogs`? Its EditBox capped historically at ~1024 and steals focus. Custom frame = less taint.
+- header: `6 chars · freshest 12m · warbank 1h (by Vocnar)` so you know before copy
+- middle: scrollframe + editbox
+  - `SetMultiLine(true)`, `SetMaxLetters(0)`, mono font, autofocus
+  - `HighlightText()` on show
+- bottom: `select all` re-highlights, helper text 3 lines
+- long string >20kb guard -> fallback single char
 
-**Long bundles >20KB** (future if we add full recipe lists): we would chunk `wb1.1/3` — v1 targets 4-7KB so not needed. Guard shows second page fallback.
+no `StaticPopupDialogs`. custom frame less taint.
 
-## What it snapshots
+## snapshotting
 
-Fires silently (no OnUpdate scanner):
+no onupdate scanner.
 
-- `BAG_UPDATE` throttled .5s → bags
-- `BANKFRAME_OPENED` → bank + bank bags
-- `ACCOUNT_BANK_TAB_*` → warband bank tabs (shared account-wide)
-- `CURRENCY_DISPLAY_UPDATE` → currencies with caps
+- `BAG_UPDATE` .5s throttle -> bags
+- `BANKFRAME_OPENED` -> bank + bags
+- `ACCOUNT_BANK_TAB_*` -> warbank tabs (shared)
+- `CURRENCY_DISPLAY_UPDATE` -> currencies
 - `PLAYER_MONEY`, `MAIL_INBOX_UPDATE`, `AUCTION_HOUSE_SHOW`
-- `INSTANCE_LOCK_UPDATE`, `GARRISON_SOULBIND_TRACKER_CHANGED` (vault), `CHALLENGE_MODE_COMPLETED`
+- `INSTANCE_LOCK_UPDATE`, vault events, `CHALLENGE_MODE_COMPLETED`
 
-Account-wide `WarbandProDB`:
+stored account-wide `WarbandProDB` guid-keyed. <200kb 6 chars. <2mb memory.
 
-```lua
-WarbandProDB = {
-  [guid] = { name, realmSlug, faction, class, level, gold, bags[], ..., seenAt{} },
-  version = 1,
-}
-```
+## safety
 
-<200KB for 6 chars.
+- combat: blocks, red bar "cannot export in combat", queues reopen after `PLAYER_REGEN_ENABLED`
+- no network. ever. check toc 9 files.
+- copy-only. you paste to your own account.
 
-## Safety
+## copy pain
 
-- **In combat:** panel blocks, shows red bar "cannot export in combat", queues reopen after `PLAYER_REGEN_ENABLED`. No taint.
-- **Privacy:** No network calls — verify .toc 9 files. Export is copy-only, you paste to your own account.
-
-## Streamer mode (planned)
-
-Collapse gold to ••• if `settings.StreamSafe`. Default shows gold.
-
-## Proof it's easy (from QA.md)
-
-- Compartment → click opens ≤2 clicks
-- Auto-highlighted on open without drag
-- Ctrl-A + Ctrl-C pastes into Notepad startsWith wb1! exact len shown at bottom
-- Esc closes, second open same
-- Multi 6 still in single box, scrollbar appears but highlight all
+wow chat editbox truncates, linkifies, loses selection. this panel is one shortcut vs chat pain. web side 0 paste if clipboard permission succeeds.

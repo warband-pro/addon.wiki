@@ -1,56 +1,49 @@
-# Warband.pro Integration — second-monitor flow
+# warband.pro integration
 
-## Goal
+blizzard profile api: 14 fields. warbandeer openapi confirms 0 paths for vault/curr/gold/lockout/mail/bank/bag. addon only source.
 
-Make warband.pro answer **"who do I play tonight"** with truth, not API guesses.
+goal: warband.pro answers "who to play tonight" where stuff is, who has gold/phials, lockout usable, about to cap.
 
-Blizzard Profile API: 14 fields. Zero paths for gold, bank, bags, mail, auction, currencies, playtime, vault, lockouts (Warbandeer OpenAPI confirms 0 paths). Addon is only source.
+## real use
 
-## Real behavior (design for this)
+not once a month. 4-10x per night, ambient.
 
-Not "install once, export once a month". Frequent, ambient, low-friction:
+1. log out -> glance second monitor -> `$ sync` -> api 1m fresh
+2. loot spark / open vault 3/8->4/8 / warbank 200 crests / ah mail 20 phials -> addon snaps .5s, no remember
+3. second monitor tap -> game primary, web second, hit `i` or click import. if clipboard holds `wb1!` from 10s ago (you just did /warband ctrl+c) -> auto-grab via `navigator.clipboard.readText()` inside click -> preview instant, zero ctrl+v. else textarea focused.
+4. preview -> confirm -> d1 upserts per char. missing stays stale.
+5. tonight plan flips using fresh consumables rollup.
 
-1. **Log out, hit sync** — roster screen already did LFR? Char logged. You glance second monitor, hit `$ sync` top-right, expect roster 1m ago now. Pure Battle.net side.
-2. **Loot meaningful / open vault / open warbank** — Spark fragment, Vault 3/8→4/8, Warbank 200 crests, 20 phials from AH mail. Addon already snapped it (.5s throttle) without you remembering.
-3. **Tap to export/import** — game primary monitor, eyes slide to web, `i` hotkey or click Import in `[ ↻ sync / ↥ import ▼]`. If clipboard already holds `wb1!` from 12s ago (`/warband` Enter Ctrl+C), web auto-grabs via `navigator.clipboard.readText()` inside that click — preview instantly, zero Ctrl+V. If denied, textarea auto-focused Ctrl+V.
-4. **Preview → Confirm → Tonight Plan flips** — web shows 6 rows staleness dots. Confirm → D1 upserts each char. Missing chars stay, just stale (never deleted).
-5. **Repeat 4-10× per night** — export <2 sec habit. Saturday before +12, paste once, all 6 current.
+saturday push: play mon-sat, paste once before +12, all 6 current.
 
-## Omnipresent sink
+## sink
 
-Top-right `MenuBar.astro` combined:
+top-right `MenuBar` `[ sync / import ]` every route. not tucked in settings.
 
-```
-[ ↻ sync / ↥ import ▼]
-```
+mirrors ghost sync buttons inside blocks. same `data-sync-all` handler finds all via `keys.ts` so they never disagree.
 
-Every route — not tucked in Settings. Mirrors ghost sync buttons embedded in blocks (driven by same `data-sync-all` handler, so they never disagree about state).
+bottom line: `api 12m · addon 2h · warbank 1d (by Vocnar)` trust signal.
 
-Bottom line: `API 12m · Addon freshest 2h · Warbank 1d (by Vocnar)` — immediate trust signal.
+## hotkeys
 
-### Hotkeys
+`1-4` routes, `i` import anywhere, `?` help. scripts init from `astro:page-load` because `ClientRouter` does not re-exec.
 
-- `1-4` route switching, `i` opens import anywhere, `?` help. `ClientRouter` does not re-execute scripts, so all client scripts init from `astro:page-load`.
+## when data matters
 
-## When data matters
+- 0 phials fresh -> hard block "hit ah before raid"
+- 0 phials 5d old (yellow) -> grey "per last import 5d ago, verify?" not block
+- vault addon often fresher than api if you just opened vault on alt api hasn't fetched
+- crests near cap -> warn
+- warbank scattered 47 sparks across 3 chars -> consolidate
+- 120 phials in warbank from vocnar -> dont block vocgrim +12, just "consolidate first"
 
-- 0 phials fresh → hard block "hit AH before raid"
-- 0 phials 5d old (yellow) → grey "per last import 5d ago — verify?" not block
-- Vault progress addon vs API — addon often fresher if you just opened vault on alt API hasn't fetched yet
-- Crests/Tender near cap → "about to cap" warn when currencies surfaced later
-- Warbank scattered — 47 Spark fragments across 3 chars suggests consolidate
-- 120 phials in Warbank from Vocnar → don't block Vocgrim's +12, just "consolidate first"
+## why not auto-upload
 
-## Why not auto-upload?
+trust. you paste to your account. no bg network. streamer mode planned collapses gold to dots.
 
-Trust. You decide paste to your account. No background network. Stream-safe planned.
+## app files that touch this
 
-## What does NOT happen
-
-- No tooltip scanning (perf, taint)
-- No full equipment scrape (API already has it)
-- No mount/pet/toy full 10k list (counts only planned, too large)
-- No guild bank (personal warbank only)
-- No minimap button by default (Compartment is Blizzard's stated place, less bloat)
-
-This flow is documented in `warband-pro/app` `.wiki/wiki/topics/addon-import.md` and `shell-model.md` §10 (import was route, then overlay, now rail field — why).
+- app `.wiki/wiki/topics/addon-import.md`
+- `src/lib/warband-import.ts` pure decoder
+- `src/components/Sync.astro` note on reload vs in-place
+- `shell-model.md` sect 10 why import was route, then overlay, now rail field

@@ -1,68 +1,68 @@
-# Troubleshooting / FAQ
+# troubleshooting
 
-### Addon list doesn't show Warband.pro Companion
+## addon list missing
 
-- Ensure `_retail_/Interface/AddOns/WarbandPro/` folder contains `WarbandPro.toc` (9 files). Retail Midnight 12.1 Interface 120100.
-- If you renamed folder, SavedVariables `WarbandProDB` breaks orphan — keep folder `WarbandPro`, Toc Title wins display.
+- folder `_retail_/Interface/AddOns/WarbandPro/` has `WarbandPro.toc` 9 files. interface 120100 retail midnight.
+- keep folder `WarbandPro` for SavedVariables `WarbandProDB` orphan-free. toc title wins display.
 
-### /warband does nothing
+## /warband does nothing
 
-- Type `/reload` (full restart needed if .toc changed)
+- `/reload` (restart if toc changed)
 - `/warband status` debug
 
-### Export panel won't open in combat
+## panel wont open in combat
 
-Expected. Addon blocks during `InCombatLockdown()` to avoid taint — shows red bar "cannot export in combat" queueing reopen after `PLAYER_REGEN_ENABLED`. Fail closed.
+expected. `InCombatLockdown()` blocks to avoid taint. red bar "cannot export in combat" queues reopen after `PLAYER_REGEN_ENABLED`.
 
-### String empty / len 0?
+## string empty len 0
 
-- Log alt to capture — addon snapshots silently only on events throttle .5s. Open bags/bank/vault first time.
+- log alt to capture. addon snapshots only on events .5s throttle. open bags bank vault first time.
 
-### CurseForge page 404?
+## curseforge 404
 
-Anub? Actually project 1660174 moderation pending ~ few hours after first upload. GitHub Release `v1.0.1` already there `Success!`.
+project 1660174 moderation pending few hours after first upload. github release v1.0.1 already success.
 
-### Why no minimap button?
+## no minimap button
 
-Bloat. Blizzard's stated place is AddonCompartment now (top-right minimap). Saves compat. Click there or `/warband` or keybind optional.
+bloat. blizzard stated place is compartment top-right minimap. saves compat. click there or `/warband` or keybind.
 
-### Warband bank never refreshed?
+## warbank never refresh
 
-Currency one row per account, tabs shared — need to open account bank frame on any alt to snap. Seen across alts.
+need open account bank frame on any alt to snap. shared one row per account, tabs repeated avoided.
 
-### Why bank 0 free confused me?
+## bank 0 free confused
 
-Unknown vs empty: before fix, empty said "0 free" reads full. Now prints "not opened" if never opened. Open bank once.
+unknown vs empty: before fix empty said 0 free reads full. now "not opened" if never opened. open bank once.
 
-### Toast "doesn't look like Warband string wb1!"
+## toast "doesnt look like wb1!"
 
-- You copied Camp DNA share `wb0!` — use Share tab import
-- Else re-copy: `/warband` → ensure auto-highlighted → Ctrl-C (not drag)
+- you copied camp dna `wb0!` -> use share tab import
+- else re-copy `/warband` ensure highlighted -> ctrl+c not drag
 
-### Too large bundle?
+## too large
 
->20 chars or >1MB decoded → try `/warband copy current` single-char for streaming/testing.
+>20 chars or >1mb decoded -> try `/warband copy current` single char for stream test.
 
-### No auto-upload?
+## no auto upload
 
-Trust. No network calls — verify .toc check code. Copy-only, you decide paste to your own account.
+trust. no network calls ever. verify toc check code. copy-only you paste to your own account.
 
-### Freshness always red?
+## freshness always red
 
-- App vs addon time mismatch — addon uses unix seconds WoW `time()` / `GetServerTime()`, web converts. If your PC clock skewed off UTC, stamps drift. Check system clock.
+app vs addon time mismatch. addon unix seconds wow `time()`, web converts. pc clock skewed off utc drifts. check clock.
 
-### Warbank 1h ago (by Vocnar) but exporting from Voctara — did it save warbank?
+## warbank 1h by vocnar but exporting from voctara did it save
 
-Yes intentional. Shared account-wide — seeing 1h ago by Vocnar still valid when exporting from Voctara who didn't open bank.
+yes intentional. shared account-wide. seeing 1h by vocnar valid when exporting from voctara who didnt open.
 
-### Why 4-7KB not 26KB?
+## 4-7kb vs 26kb
 
-4-7KB is slim = no per-item lists? Actually v1 full single 8.6KB, 6 26KB. 4-7KB figure circulating is pre-full-items estimate with no per-item — don't trust old README old docs. Measured table in CONTRACT.md.
+4-7kb circulating is slim no per-item. v1 full single 8.6kb 6 26kb. dont trust old readme. measured table in contract doc.
 
-### Addon not scanning continuously / heavy?
+## heavy
 
-No OnUpdate scanner, only BAG_UPDATE throttled .5s, BANKFRAME_OPENED etc. SavedVariables <200KB 6 chars. Memory <2MB.
+no onupdate scanner only .5s etc. saved <200kb 6 chars. mem <2mb.
 
-### Can't import — clipboard permission denied
+## clipboard permission denied
 
-Requires HTTPS user gesture. Click Import button (must be within click), not Enter auto. Firefox/Safari stricter → fallback textarea Ctrl+V.
+https user gesture required. click import button inside click, not enter auto. firefox safari stricter -> fallback textarea ctrl+v.

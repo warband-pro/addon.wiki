@@ -1,19 +1,16 @@
-### Warband.pro Companion Wiki
+### warband.pro companion
 
 [[Home]]
 
-**Getting Started**
+**start**
 - [[Installation]]
 - [[Usage]]
 
-**Integration**
-- [[Warband-Integration|Warband Integration]]
+**integration**
+- [[Warband-Integration]]
 - [[Import]]
 - [[Staleness]]
 
-**Internals**
+**internals**
 - [[Contract]]
 - [[Troubleshooting]]
-
----
-<kbd>[w]</kbd> warband.pro — where your bags, bags, banks live across alts

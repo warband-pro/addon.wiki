@@ -1,43 +1,52 @@
-# Warband.pro Companion — Wiki
+# warband.pro companion
 
-> Companion addon for [warband.pro](https://warband.pro) — the site that answers "who should I play tonight."
+addon for [warband.pro](https://warband.pro). answers "who do i play tonight" with real data.
 
-The Battle.net API gives warband.pro 14 fields per character — name, realm, ilvl, spec, etc. It gives zero for bags, bank, warband bank, gold, currencies, vault progress, or lockouts. This addon is the bridge.
+problem: blizzard api gives 14 fields per char. no bags, bank, warbank, gold, currencies, vault, lockouts. this addon reads them in game, exports one string, warband.pro imports it.
 
-**Retail Midnight 12.1 only.** No network calls. Ever. You play normally, export once, paste into warband.pro on your second monitor.
+retail midnight 12.1 only. no network calls. lightweight.
 
-## Quick start
+```
+install -> log chars -> /warband -> ctrl+c -> warband.pro top-right import -> done
+```
 
-1. Install from CurseForge / Wago / WoWI — search "Warband.pro Companion"
-2. Log any character — data saved silently to `WarbandProDB` (account-wide)
-3. Log alts 2-6 through the week — 0 extra steps, updates throttled
-4. `/warband` → box auto-selected → <kbd>Ctrl+C</kbd> (4-7KB for 6 chars)
-5. Second monitor, warband.pro open → top-right `[ ↻ sync / ↥ import ▼]` → <kbd>i</kbd> to import → preview → Confirm
+## install
 
-That's it. Saturday push: paste once, all 6 current.
+```
+curseforge -> search "warband.pro companion" (id 1660174)
+```
 
----
+pre-release: actions -> ci -> latest artifact zip -> unzip to `_retail_/Interface/AddOns/`
 
-Start here:
+## use
 
-- [[Installation]] — CurseForge app, WowUp, manual zip
-- [[Usage]] — in-game commands, Compartment click, freshness line
-- [[Warband Integration]] — second-monitor flow, why omnipresent import matters
-- [[Import]] — clipboard auto-grab, paste fallback, preview dots
-- [[Contract]] — `wb1!` wire format, versioning, size caps
-- [[Staleness]] — 🟢<6h 🟡<3d 🔴>3d ⚪never, trust but verify
-- [[Troubleshooting]] — combat, combat queue, empty bank vs unknown, warbank shared
+- `/warband` opens panel, auto-selected
+- `ctrl+c` copies `wb1!...` (4-7kb for 6 chars)
+- warband.pro: hotkey `i` or click `[ sync / import ]` -> preview -> confirm
 
----
+single-char: `/warband copy current`
+debug: `/warband status`, `dump`, `clear <name>`
 
-### What it is / isn't
+## what it captures
 
-**What it is:** bag/bank/warbank contents, gold, currencies with caps, professions, mail, auctions, instance lockouts, keystone/vault/consumables — from every alt you log — made web-readable in one string.
+bags, bank bags, reagent bank, warband bank, gold, currencies with caps, professions, mail count, auctions count, lockouts per boss, keystone, vault rows, consumables cache.
 
-**What it's not:** Not a data broker, not auto-uploader, not UI overhaul, no tooltip scanning, no equipment scraping (API already has it).
+skipped v1: equipment (api has it), mounts/pet/toy full list, full recipe list, guild bank.
 
-### Why multi-char bundle by default
+## why multi by default
 
-Otherwise you'd have to remember per-char exports every logout. This way you play, addon snapshots silently (BAG_UPDATE .5s throttle, BANKFRAME_OPENED, guild bank tab, currency update, vault), and when you finally remember to export on Saturday you get 0-6 chars in one hit.
+you play normally. addon snapshots on bag/bank/currency/vault events, throttled .5s. no extra step. saturday you paste once, get 0-6 current. missing chars stay stale, not deleted.
 
-Single-char mode exists: `/warband copy current`
+## files
+
+9 lua files. `WarbandPro.toc`, `Init.lua`, `Store.lua`, `Scan.lua`, `Instances.lua`, `Bundle.lua`, `Export.lua`, `UI.lua`, `Vendor/LibDeflate.lua`
+
+## more
+
+- install details -> [[Installation]]
+- in-game ui -> [[Usage]]
+- second monitor flow -> [[Warband-Integration]]
+- site import -> [[Import]]
+- wire spec -> [[Contract]]
+- staleness -> [[Staleness]]
+- faq -> [[Troubleshooting]]

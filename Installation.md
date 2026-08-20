@@ -1,44 +1,44 @@
-# Installation
+# install
 
-## Stable (recommended)
+## curseforge (release)
 
-Search "Warband.pro Companion" in your manager:
+search `warband.pro companion`. project id 1660174.
 
-- **CurseForge** — ID `1660174` → [warband-pro-companion on CurseForge](https://www.curseforge.com/wow/addons/warband-pro-companion)
-- **Wago** — set once project created (X-Wago-ID)
-- **WoWI** — set once (X-WoWI-ID)
-
-Managers that read CurseForge: CurseForge App, WowUp (CurseForge + Wago), Ajour, instawow.
-
-Example with instawow:
+managers: curseforge app, wowup, ajour, instawow.
 
 ```bash
-instawow install https://www.curseforge.com/wow/addons/warband-pro-companion
-# or while pre-release
-instawow install github warband-pro/addon
+instawow install warband-pro-companion          # once live
+instawow install github warband-pro/addon       # pre-release
 ```
 
-## Manual zip (pre-release / CI artifact)
+## wago / wowi
 
-1. GitHub → repo `warband-pro/addon` → Actions → CI → latest green run on main
-2. Artifacts → `WarbandPro-<sha>.zip` (54-58KB)
-3. Unzip into `_retail_/Interface/AddOns/` → folder `WarbandPro`
-4. In-game `/reload` (full restart needed if `WarbandPro.toc` changed)
+`X-Wago-ID` and `X-WoWI-ID` placeholders until projects exist. same source repo ships all three via bigwigs packager on `v*` tag.
 
-## From source
+## manual (ci artifact)
+
+1. github `warband-pro/addon` -> actions -> ci -> latest green main
+2. download `WarbandPro-<sha>.zip` (55kb)
+3. unzip to `_retail_/Interface/AddOns/WarbandPro`
+4. in game `/reload` (restart if toc changed)
+
+## source
 
 ```bash
 git clone https://github.com/warband-pro/addon.git WarbandPro
 mv WarbandPro _retail_/Interface/AddOns/
-# then /reload in game
 ```
 
-## Verify
+## verify
 
-- Addon list shows **Warband.pro Companion** (Toc Title wins, folder stays `WarbandPro` for SavedVariables)
-- `/warband status` prints counts / len / lastSeen
-- No minimap button by default — use Addon Compartment (top-right minimap) click, or `/warband`
+- addon list shows `warband.pro companion`
+- `/warband status` prints len / counts / lastSeen
+- no minimap button. use compartment click or `/warband`
 
-## Updates
+## update
 
-CurseForge app / WowUp auto-update. Manual installs: re-download zip. No settings to migrate — `WarbandProDB` stays.
+managers auto-update. manual: re-download zip. `WarbandProDB` kept.
+
+## deploys
+
+`git tag -a v1.0.1 -m v1.0.1 && git push origin v1.0.1` -> packager -> curseforge + wago + wowi + github release. needs `CF_API_KEY` org secret set (done).
