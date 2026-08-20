@@ -1,5 +1,12 @@
 # Installation
 
+## Where To Get It
+
+- CurseForge: [warband-pro-companion](https://www.curseforge.com/wow/addons/warband-pro-companion) — search Warband.pro Companion in CurseForge app, WowUp, Ajour, instawow
+- Wago: [warband-pro-companion](https://addons.wago.io/addons/warband-pro-companion) — search in Wago app
+- GitHub: [Releases](https://github.com/warband-pro/addon/releases) — zip `WarbandPro-v1.x.x.zip`
+- WoWInterface: Coming soon
+
 ## CurseForge (Release)
 
 Search `Warband.pro Companion`. Project ID 1660174.

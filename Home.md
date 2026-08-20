@@ -6,6 +6,13 @@ Problem: Blizzard API gives 14 fields per character. No bags, bank, Warband bank
 
 Retail Midnight 12.1 only. No network calls. Lightweight.
 
+## Download
+
+- CurseForge: [Warband.pro Companion](https://www.curseforge.com/wow/addons/warband-pro-companion) (ID 1660174)
+- Wago: [Warband.pro Companion](https://addons.wago.io/addons/warband-pro-companion) (ID RNLkzbGo)
+- GitHub Releases: [warband-pro/addon Releases](https://github.com/warband-pro/addon/releases)
+- WoWInterface: Coming soon, `X-WoWI-ID` placeholder
+
 ```
 Install -> Log characters -> /warband -> Ctrl+C -> Warband.pro Import -> Done
 ```
