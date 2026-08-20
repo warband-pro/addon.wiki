@@ -8,9 +8,9 @@ Retail Midnight 12.1 only. No network calls. Lightweight.
 
 ## Download
 
-- GitHub Releases: [warband-pro/addon Releases](https://github.com/warband-pro/addon/releases) — works now
-- CurseForge: [Warband.pro Companion](https://www.curseforge.com/wow/addons/warband-pro-companion) (ID 1660174) — uploaded, page 404s until moderation clears
-- Wago: [Warband.pro Companion](https://addons.wago.io/addons/warband-pro-companion) (ID RNLkzbGo) — project exists, no file uploaded yet
+- GitHub Releases: [warband-pro/addon Releases](https://github.com/warband-pro/addon/releases) - works now
+- CurseForge: [Warband.pro Companion](https://www.curseforge.com/wow/addons/warband-pro-companion) (ID 1660174) - uploaded, page 404s until moderation clears
+- Wago: [Warband.pro Companion](https://addons.wago.io/addons/warband-pro-companion) (ID RNLkzbGo) - project exists, no file uploaded yet
 - WoWInterface: no project yet
 
 ```

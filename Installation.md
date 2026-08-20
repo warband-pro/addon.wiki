@@ -2,9 +2,9 @@
 
 ## Where To Get It
 
-- GitHub: [Releases](https://github.com/warband-pro/addon/releases) — zip `WarbandPro-v1.x.x.zip`. The only one live right now.
-- CurseForge: [warband-pro-companion](https://www.curseforge.com/wow/addons/warband-pro-companion) — uploaded, page 404s until moderation clears. Then: search Warband.pro Companion in CurseForge app, WowUp, Ajour, instawow
-- Wago: [warband-pro-companion](https://addons.wago.io/addons/warband-pro-companion) — project exists, first upload lands with the next release
+- GitHub: [Releases](https://github.com/warband-pro/addon/releases) - zip `WarbandPro-v1.x.x.zip`. The only one live right now.
+- CurseForge: [warband-pro-companion](https://www.curseforge.com/wow/addons/warband-pro-companion) - uploaded, page 404s until moderation clears. Then: search Warband.pro Companion in CurseForge app, WowUp, Ajour, instawow
+- Wago: [warband-pro-companion](https://addons.wago.io/addons/warband-pro-companion) - project exists, first upload lands with the next release
 - WoWInterface: no project yet
 
 ## CurseForge (Release)
