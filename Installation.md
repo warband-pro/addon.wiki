@@ -11,9 +11,13 @@ instawow install warband-pro-companion          # once live
 instawow install github warband-pro/addon       # pre-release
 ```
 
-## Wago / WoWI
+## Wago
 
-`X-Wago-ID` and `X-WoWI-ID` are placeholders until projects exist. Same source repo ships all three via BigWigs packager on `v*` tag.
+Project `RNLkzbGo` for warband-pro-companion is now set in `WarbandPro.toc`. Packager ships CurseForge, Wago, and WoWI from the same source on `v*` tag.
+
+## WoWI
+
+`X-WoWI-ID` remains `00000` placeholder until the project exists. Release workflow skips a site whose token is not set, with a warning.
 
 ## Manual (CI Artifact)
 
@@ -32,7 +36,7 @@ mv WarbandPro _retail_/Interface/AddOns/
 ## Verification
 
 - Addon list shows `Warband.pro Companion`
-- `/warband status` prints length / counts / last seen
+- `/warband status` prints length, counts, and last seen
 - No minimap button. Use Compartment click or `/warband`
 
 ## Updates
