@@ -1,55 +1,55 @@
-# staleness
+# Staleness
 
-site per-char dot + hover. freshness per-section inside payload not on d1 row, because bundle pasted this minute can carry 9-day-old bank.
+Site shows per-character dot and hover. Freshness lives per-section inside payload not on D1 row, because bundle pasted this minute can carry 9-day-old bank.
 
-## thresholds mirroring addon ns.dot() in Init.lua
+## Thresholds Mirroring Addon ns.dot() In Init.lua
 
-from `src/lib/warband-import.ts` same numbers both sides. if move, move both.
+From `src/lib/warband-import.ts` same numbers both sides. If thresholds move, move both.
 
-- green fresh under 6h
-- yellow aging under 3d
-- red stale beyond 3d
-- grey never (stamp absent)
+- Green fresh under 6 hours
+- Yellow aging under 3 days
+- Red stale beyond 3 days
+- Grey never (stamp absent)
 
-`character_addon_cache.fetched_at_ms` is "when user last pasted". section dot is "how current is this section".
+`character_addon_cache.fetched_at_ms` is "when user last pasted". Section dot is "how current is this section".
 
-`seenAt.{lastSeen,bag,bank,warbank,currency,instance,vault,mail,auctions,profession}` unix seconds wow `time()` / `GetServerTime()`. web converts ms. mistake seconds as ms -> 1970 all stale. ms as seconds -> year 56000 all fresh forever. tests assert both.
+`seenAt.{lastSeen,bag,bank,warbank,currency,instance,vault,mail,auctions,profession}` Unix seconds WoW `time()` and `GetServerTime()`. Web converts milliseconds. Mistake reading seconds as milliseconds lands in 1970 all stale. Milliseconds as seconds lands in year 56000 all fresh forever. Tests assert both.
 
-## ui
+## UI
 
-- site inspector "addon import" section
-- hover "bags 2h ago, bank 5d (open bank to refresh), warbank 14d"
-- tonight plan
-  - 0 phials fresh 20m -> hard block "hit ah before raid"
-  - 0 phials 5d old -> grey "per last import 5d ago verify?" not block
-- preview table import keeps old snapshot if char missing -> aging red, never deleted. missing not gone.
+- Site Inspector "Addon import" section
+- Hover "Bags 2h ago, Bank 5d (open bank to refresh), Warbank 14d"
+- Tonight Plan
+  - 0 Phials fresh 20 minutes -> hard block "Hit auction house before raid"
+  - 0 Phials 5 days old -> grey "Per last import 5 days ago verify" not block
+- Preview table on import keeps old snapshot if character missing from bundle -> aging red, never deleted. Missing not gone.
 
-## unknown vs zero
+## Unknown Versus Zero
 
-- bank never opened -> omit -> ui "not opened" not "0 free" (0 free reads full, sends to clear space you have)
-- consumables unknown until id table filled -> absent not zero (tonight plan would hard block on 0)
+- Bank never opened -> omit -> UI "Not opened" not "0 free" (0 free reads as full, sends player to clear space they have)
+- Consumables unknown until ID table filled -> absent not zero (Tonight Plan would hard block on 0)
 
-data never deletes, stale lowers confidence.
+Data never deletes, stale lowers confidence.
 
-## warband bank trust
+## Warband Bank Trust
 
-- warbank seen 1h ago by vocnar still present if you exported from voctara who didnt open bank -> shared account-wide tabs.
-- dots "warbank 1h (by vocnar)" credit.
-- tabs acct-wide `warband_bank_cache` one row per user, char `seenAt.warbank` per char for who last stood at banker.
+- Warbank seen 1 hour ago by Vocnar still present even if you exported from Voctara who did not open bank -> shared account-wide tabs.
+- Dots "Warbank 1h (by Vocnar)" credit line.
+- Tabs account-wide `warband_bank_cache` one row per user, character `seenAt.warbank` per character for who last stood at banker.
 
-## freshness line why sink matters
+## Freshness Line Why Sink Matters
 
-top-right `[ sync / import ]` bottom small `api 12m · addon 2h · warbank 1d (by vocnar)` immediate trust signal.
+Top-right `[ Sync / Import ]` bottom small `API 12m · Addon 2h · Warbank 1d (by Vocnar)` is immediate trust signal.
 
-## addon panel freshness
+## Addon Panel Freshness
 
-export header `6 chars · freshest 12m · warbank 1h (by vocnar)` so you know before copying not stale.
+Export header `6 characters · freshest 12m · Warbank 1h (by Vocnar)` so you know before copying if content is stale.
 
-## sync consideration
+## Sync Consideration
 
-bnet side `$ sync` refreshes roster/vitals/lockouts and reloads (deliberate rail `$ sync` server rendered, in-place would leave freshwater readout lying). addon import never reloads, only line stamped.
+Battle.net side `$ sync` refreshes roster, vitals, lockouts and reloads (deliberate, rail `$ sync` block is server-rendered, in-place would leave freshness readout stale). Addon import never reloads, only line stamped.
 
-## tested
+## Tested
 
-- vectors `v1-min.json` sanity
-- manual open bank -> export -> paste -> hover shows bank now fresh green
+- Vectors `v1-min.json` sanity
+- Manual: open bank -> export -> paste -> hover shows bank now fresh green

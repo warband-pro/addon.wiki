@@ -1,49 +1,49 @@
-# warband.pro integration
+# Warband.pro Integration
 
-blizzard profile api: 14 fields. warbandeer openapi confirms 0 paths for vault/curr/gold/lockout/mail/bank/bag. addon only source.
+Blizzard Profile API: 14 fields. Warbandeer OpenAPI confirms 0 paths for vault, currency, gold, lockout, mail, bank, bag. Addon is the only source.
 
-goal: warband.pro answers "who to play tonight" where stuff is, who has gold/phials, lockout usable, about to cap.
+Goal: Warband.pro answers "who to play tonight" with location of gear, gold and consumables, usable lockouts, and cap warnings.
 
-## real use
+## Real Use
 
-not once a month. 4-10x per night, ambient.
+Not once a month. Four to ten times per night, ambient.
 
-1. log out -> glance second monitor -> `$ sync` -> api 1m fresh
-2. loot spark / open vault 3/8->4/8 / warbank 200 crests / ah mail 20 phials -> addon snaps .5s, no remember
-3. second monitor tap -> game primary, web second, hit `i` or click import. if clipboard holds `wb1!` from 10s ago (you just did /warband ctrl+c) -> auto-grab via `navigator.clipboard.readText()` inside click -> preview instant, zero ctrl+v. else textarea focused.
-4. preview -> confirm -> d1 upserts per char. missing stays stale.
-5. tonight plan flips using fresh consumables rollup.
+1. Log out -> glance at second monitor -> `$ sync` -> API 1 minute fresh
+2. Loot Spark / open Vault 3/8 to 4/8 / Warband bank 200 Crests / AH mail 20 Phials -> addon snaps in 0.5s, no extra step
+3. Tap to export/import -> game on primary monitor, web on second, press `i` or click Import. If clipboard holds `wb1!` from 10 seconds ago (you just did `/warband` `Ctrl+C`) -> auto-grab via `navigator.clipboard.readText()` inside the click -> preview instantly, zero `Ctrl+V`. Otherwise text area is focused.
+4. Preview -> confirm -> D1 upserts per character. Missing characters stay stale.
+5. Tonight Plan updates using fresh consumables data.
 
-saturday push: play mon-sat, paste once before +12, all 6 current.
+Saturday push: play Monday to Saturday, paste once before +12, all 6 current.
 
-## sink
+## Sink
 
-top-right `MenuBar` `[ sync / import ]` every route. not tucked in settings.
+Top-right `MenuBar` `[ Sync / Import ]` on every route. Not tucked in Settings.
 
-mirrors ghost sync buttons inside blocks. same `data-sync-all` handler finds all via `keys.ts` so they never disagree.
+Mirrors ghost sync buttons inside blocks. Same `data-sync-all` handler found by `keys.ts` so they never disagree.
 
-bottom line: `api 12m · addon 2h · warbank 1d (by Vocnar)` trust signal.
+Bottom line: `API 12m · Addon 2h · Warbank 1d (by Vocnar)` is the trust signal.
 
-## hotkeys
+## Hotkeys
 
-`1-4` routes, `i` import anywhere, `?` help. scripts init from `astro:page-load` because `ClientRouter` does not re-exec.
+`1-4` routes, `i` import anywhere, `?` help. Scripts initialize from `astro:page-load` because `ClientRouter` does not re-execute.
 
-## when data matters
+## When Data Matters
 
-- 0 phials fresh -> hard block "hit ah before raid"
-- 0 phials 5d old (yellow) -> grey "per last import 5d ago, verify?" not block
-- vault addon often fresher than api if you just opened vault on alt api hasn't fetched
-- crests near cap -> warn
-- warbank scattered 47 sparks across 3 chars -> consolidate
-- 120 phials in warbank from vocnar -> dont block vocgrim +12, just "consolidate first"
+- 0 Phials fresh -> hard block "hit auction house before raid"
+- 0 Phials 5 days old (yellow) -> grey "per last import 5 days ago, verify" not block
+- Vault addon often fresher than API if you just opened Vault on alt that API has not fetched
+- Crests near cap -> warning
+- Warband bank scattered, 47 Sparks across 3 characters -> consolidate
+- 120 Phials in Warbank from Vocnar -> do not block Vocgrim +12, just "consolidate first"
 
-## why not auto-upload
+## Why Not Auto-Upload
 
-trust. you paste to your account. no bg network. streamer mode planned collapses gold to dots.
+Trust. You paste to your own account. No background network. Streamer mode planned to collapse gold to dots.
 
-## app files that touch this
+## App Files That Reference This
 
-- app `.wiki/wiki/topics/addon-import.md`
+- App `.wiki/wiki/topics/addon-import.md`
 - `src/lib/warband-import.ts` pure decoder
-- `src/components/Sync.astro` note on reload vs in-place
-- `shell-model.md` sect 10 why import was route, then overlay, now rail field
+- `src/components/Sync.astro` notes reload versus in-place
+- `shell-model.md` section 10 explains why import was route, then overlay, now rail field

@@ -1,68 +1,68 @@
-# troubleshooting
+# Troubleshooting
 
-## addon list missing
+## Addon List Missing
 
-- folder `_retail_/Interface/AddOns/WarbandPro/` has `WarbandPro.toc` 9 files. interface 120100 retail midnight.
-- keep folder `WarbandPro` for SavedVariables `WarbandProDB` orphan-free. toc title wins display.
+- Folder `_retail_/Interface/AddOns/WarbandPro/` has `WarbandPro.toc` with 9 files. Interface 120100 Retail Midnight.
+- Keep folder `WarbandPro` for SavedVariables `WarbandProDB` orphan-free. TOC Title wins display.
 
-## /warband does nothing
+## /warband Does Nothing
 
-- `/reload` (restart if toc changed)
-- `/warband status` debug
+- `/reload` (restart if TOC changed)
+- `/warband status` for debug
 
-## panel wont open in combat
+## Panel Will Not Open In Combat
 
-expected. `InCombatLockdown()` blocks to avoid taint. red bar "cannot export in combat" queues reopen after `PLAYER_REGEN_ENABLED`.
+Expected. `InCombatLockdown()` blocks to avoid taint. Red bar "Cannot export in combat" queues reopen after `PLAYER_REGEN_ENABLED`.
 
-## string empty len 0
+## String Empty Length 0
 
-- log alt to capture. addon snapshots only on events .5s throttle. open bags bank vault first time.
+- Log alt to capture. Addon snapshots only on events 0.5s throttle. Open bags, bank, vault first time.
 
-## curseforge 404
+## CurseForge 404
 
-project 1660174 moderation pending few hours after first upload. github release v1.0.1 already success.
+Project 1660174 moderation pending few hours after first upload. GitHub Release v1.0.1 already success.
 
-## no minimap button
+## No Minimap Button
 
-bloat. blizzard stated place is compartment top-right minimap. saves compat. click there or `/warband` or keybind.
+Intentional bloat avoidance. Blizzard stated place is Compartment top-right minimap. Saves compatibility. Click there or `/warband` or keybind.
 
-## warbank never refresh
+## Warbank Never Refreshes
 
-need open account bank frame on any alt to snap. shared one row per account, tabs repeated avoided.
+Need to open account bank frame on any alt to snapshot. Shared one row per account, tabs repeated avoided.
 
-## bank 0 free confused
+## Bank 0 Free Confused
 
-unknown vs empty: before fix empty said 0 free reads full. now "not opened" if never opened. open bank once.
+Unknown versus empty: before fix empty reported 0 free (reads as full). Now "Not opened" if never opened. Open bank once.
 
-## toast "doesnt look like wb1!"
+## Toast "Does Not Look Like wb1!"
 
-- you copied camp dna `wb0!` -> use share tab import
-- else re-copy `/warband` ensure highlighted -> ctrl+c not drag
+- You copied Camp DNA `wb0!` -> use Share tab import
+- Otherwise re-copy `/warband` ensure highlighted -> `Ctrl+C` not drag
 
-## too large
+## Too Large
 
->20 chars or >1mb decoded -> try `/warband copy current` single char for stream test.
+Over 20 characters or over 1 MB decoded -> try `/warband copy current` single-character for stream test.
 
-## no auto upload
+## No Auto-Upload
 
-trust. no network calls ever. verify toc check code. copy-only you paste to your own account.
+Trust. No network calls ever. Check TOC, verify code. Copy-only, you paste to your own account.
 
-## freshness always red
+## Freshness Always Red
 
-app vs addon time mismatch. addon unix seconds wow `time()`, web converts. pc clock skewed off utc drifts. check clock.
+App versus addon time mismatch. Addon Unix seconds WoW `time()`, web converts. PC clock skewed off UTC drifts. Check system clock.
 
-## warbank 1h by vocnar but exporting from voctara did it save
+## Warbank 1 Hour By Vocnar But Exporting From Voctara Did It Save
 
-yes intentional. shared account-wide. seeing 1h by vocnar valid when exporting from voctara who didnt open.
+Yes, intentional. Shared account-wide. Seeing 1 hour by Vocnar valid when exporting from Voctara who did not open bank.
 
-## 4-7kb vs 26kb
+## 4-7 KB Versus 26 KB
 
-4-7kb circulating is slim no per-item. v1 full single 8.6kb 6 26kb. dont trust old readme. measured table in contract doc.
+4-7 KB circulating is slim with no per-item lists. v1 full single 8.6 KB, 6 26 KB. Do not trust old README. Measured table in Contract doc.
 
-## heavy
+## Heavy
 
-no onupdate scanner only .5s etc. saved <200kb 6 chars. mem <2mb.
+No OnUpdate scanner only 0.5s etc. Saved under 200 KB for 6 characters. Memory under 2 MB.
 
-## clipboard permission denied
+## Clipboard Permission Denied
 
-https user gesture required. click import button inside click, not enter auto. firefox safari stricter -> fallback textarea ctrl+v.
+HTTPS user gesture required. Click Import button inside click, not Enter auto. Firefox and Safari stricter -> fallback to text area `Ctrl+V`.

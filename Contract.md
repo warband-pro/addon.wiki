@@ -1,22 +1,22 @@
-# contract wb1!
+# Contract wb1!
 
-law for addon lua and web d1. any field change bumps version and needs web importer update same day.
+Law for addon Lua and web D1. Any field change bumps version and requires web importer update same day.
 
-## format
+## Format
 
 ```
 wb1! + base64url( raw-deflate( json ) )
 ```
 
-no newline, single line. wow editbox high but avoid ws.
+No newline, single line. WoW EditBox is large but avoids whitespace.
 
-- `wb0!` camp dna share url existing
-- `wb1!` inventory + lockouts this repo v1
-- `wb2!` reserved
+- `wb0!` Camp DNA share URL, existing
+- `wb1!` Inventory and lockouts, this repo v1
+- `wb2!` Reserved
 
-one envelope for 1 and 20 so decoder no branch.
+One envelope for 1 and 20 characters so decoder has no branch.
 
-## envelope v1
+## Envelope v1
 
 ```json
 {
@@ -30,47 +30,47 @@ one envelope for 1 and 20 so decoder no branch.
 }
 ```
 
-char fields: guid, name, realm slug, faction, class, level, gold, bags[], bank[], reagentBank, warbank root, mail, auctions, currencies[], profs[], cooldowns[], instances[], bosses killed bool in encounter order + name, worldBosses[], keystone{}, runs[], score, weeklyVault map, consumables rolled up phial/potion/food/rune, seenAt stamps.
+Character fields: guid, name, realm slug, faction, class, level, gold, bags[], bank[], reagentBank, Warband bank root, mail, auctions, currencies[], professions[], cooldowns[], instances[], bosses killed boolean in encounter order plus name, world bosses[], keystone{}, runs[], score, weekly Vault map, consumables rolled up phial/potion/food/rune, seenAt stamps.
 
-all `_at` times unix seconds utc from `time()`, not ms. null if never seen. web converts.
+All `_at` times are Unix seconds UTC from `time()`, not milliseconds. Null if never seen. Web converts.
 
-- bank never opened: `free=null`, `items=[]` -> unknown vs empty. ui prints "not opened" not "0 free".
-- warbank seenByGuid -> web "by vocnar" credit. payload root + own d1 table avoids repeating 5 tabs x 6 chars (~22kb saved, deflate 32kb window cant fold copies).
-- currencies.maxQuantity 0 = no cap, weeklyMax 0 = not weekly.
-- consumables derived cache for tonight plan speed. absent = unknown not zero (prevents hard block on 0 phials when we didnt look).
-- items inventory only, no equips (api has it). link optional.
+- Bank never opened: `free=null`, `items=[]` -> unknown versus empty. UI prints "Not opened" not "0 free".
+- Warband bank `seenByGuid` -> web "by Vocnar" credit line. Payload root plus own D1 table avoids repeating 5 tabs across 6 characters (about 22 KB saved, deflate 32 KB window cannot fold copies).
+- `currencies.maxQuantity` 0 = no cap, `weeklyMax` 0 = not weekly-capped.
+- Consumables derived cache for Tonight Plan speed. Absent = unknown not zero (prevents hard block on 0 Phials when we did not look).
+- Items inventory only, no equips (API has it). Link optional.
 
-## impl gotchas fixed in code, doc kept
+## Implementation Gotchas Fixed In Code
 
-1. not `LibDeflate:EncodeForPrint`. that uses own 6-bit alphabet neither base64 nor base64url, swap `+/` for `-_` cant make it `atob` readable. addon carries real rfc4648 sec5 encoder.
-2. raw deflate not zlib. `CompressDeflate` emits bare stream no header, `DecompressionStream('deflate')` rejects. must `'deflate-raw'` or `pako.inflateRaw`.
+1. Not `LibDeflate:EncodeForPrint`. That uses own 6-bit alphabet neither Base64 nor Base64url, swap `+/` for `-_` cannot make it `atob` readable. Addon carries real RFC 4648 Section 5 encoder.
+2. Raw deflate not zlib. `CompressDeflate` emits bare stream no header, `DecompressionStream('deflate')` rejects. Must use `'deflate-raw'` or `pako.inflateRaw`.
 
-## caps
+## Caps
 
-- 20 chars (dos)
-- 1mb decoded not 25kb. measured 1 full 39kb json 8.6kb wire, 6 154/26, 20 474/73. enforced chunk-by-chunk during inflate not after (bomb mitigation).
-- validated v==1, array 1..20, each guid+name+seenAt.lastSeen.
+- 20 characters (DoS protection)
+- 1 MB decoded not 25 KB. Measured: 1 full 39 KB JSON 8.6 KB wire, 6 154 KB / 26 KB, 20 474 KB / 73 KB. Enforced chunk-by-chunk during inflate not after (bomb mitigation).
+- Validated `v==1`, array 1..20, each guid + name + `seenAt.lastSeen`.
 
-wire: libdeflate lvl9 -> base64url strip `=` -> prefix.
+Wire: LibDeflate level 9 -> base64url strip `=` -> prefix.
 
-## absent vs empty
+## Absent Versus Empty
 
-- section absent -> never seen -> unknown -> grey, not delete
-- char missing from bundle -> not gone -> old snapshot aging red
-- consumables absent until id table filled -> absent not zero
+- Section absent -> never seen -> unknown -> grey, not delete
+- Character missing from bundle -> not gone -> old snapshot aging red
+- Consumables absent until ID table filled -> absent not zero
 
-## vectors
+## Vectors
 
 - `docs/contract/vectors/v1-min.json`
 - `v1-min.wb1`
-- planned `v1-full.json`, `v1-6.json` + ci `check-contract-vectors`
+- Planned `v1-full.json`, `v1-6.json` plus CI `check-contract-vectors`
 
-## warbank split
+## Warbank Split
 
-root + `warband_bank_cache` one row per user. each char `seenAt.warbank` for dots. seenByName credit line.
+Root plus `warband_bank_cache` one row per user. Each character `seenAt.warbank` for dots. `seenByName` credit line.
 
-## versioning
+## Versioning
 
-single wb1 version strict. any change bumps prefix and breaks paste if sides disagree. web checks prefix first.
+Single wb1! version strict. Any field change bumps prefix and breaks paste if sides disagree. Web checks prefix first.
 
-spec lives addon repo, enforced in app `warband-import.ts`.
+Spec lives in addon repo, enforced in app `warband-import.ts`.

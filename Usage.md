@@ -1,53 +1,53 @@
-# usage
+# Usage
 
-## copy
+## Copy
 
 ```
-/warband         # panel + freshness line
-/warband copy    # bundle wb1! multi char default
-/warband copy current  # one char
+/warband                # panel + freshness line
+/warband copy           # bundle wb1! multi-character default
+/warband copy current   # one character
 /warband status
 /warband dump
 /warband clear <name>
-/warband optimize   # prune 90d
+/warband optimize        # prune characters not seen 90d
 ```
 
-flow: `/warband` -> auto-focused and highlighted -> ctrl+c. esc closes.
+Flow: `/warband` -> auto-focused and highlighted -> `Ctrl+C`. `Esc` closes.
 
-## ui
+## UI
 
-trigger: compartment click, `/warband`, optional keybind.
+Trigger: Compartment click, `/warband`, optional keybind.
 
-frame: `WarbandProExportFrame` 520x460, draggable, esc closes.
+Frame: `WarbandProExportFrame` 520x460, draggable, `Esc` closes.
 
-- header: `6 chars · freshest 12m · warbank 1h (by Vocnar)` so you know before copy
-- middle: scrollframe + editbox
-  - `SetMultiLine(true)`, `SetMaxLetters(0)`, mono font, autofocus
+- Header: `6 characters · freshest 12m · Warband bank 1h (by Vocnar)` so you know freshness before copying
+- Middle: ScrollFrame + EditBox
+  - `SetMultiLine(true)`, `SetMaxLetters(0)`, mono font, auto-focus
   - `HighlightText()` on show
-- bottom: `select all` re-highlights, helper text 3 lines
-- long string >20kb guard -> fallback single char
+- Bottom: `Select All` re-highlights, helper text three lines
+- Long string >20 KB -> fallback to single-character mode
 
-no `StaticPopupDialogs`. custom frame less taint.
+No `StaticPopupDialogs`. Custom frame has less taint.
 
-## snapshotting
+## Snapshotting
 
-no onupdate scanner.
+No OnUpdate scanner.
 
-- `BAG_UPDATE` .5s throttle -> bags
+- `BAG_UPDATE` 0.5s throttle -> bags
 - `BANKFRAME_OPENED` -> bank + bags
-- `ACCOUNT_BANK_TAB_*` -> warbank tabs (shared)
+- `ACCOUNT_BANK_TAB_*` -> Warband bank tabs (shared)
 - `CURRENCY_DISPLAY_UPDATE` -> currencies
 - `PLAYER_MONEY`, `MAIL_INBOX_UPDATE`, `AUCTION_HOUSE_SHOW`
 - `INSTANCE_LOCK_UPDATE`, vault events, `CHALLENGE_MODE_COMPLETED`
 
-stored account-wide `WarbandProDB` guid-keyed. <200kb 6 chars. <2mb memory.
+Stored account-wide `WarbandProDB` guid-keyed. Under 200 KB for 6 characters. Under 2 MB memory.
 
-## safety
+## Safety
 
-- combat: blocks, red bar "cannot export in combat", queues reopen after `PLAYER_REGEN_ENABLED`
-- no network. ever. check toc 9 files.
-- copy-only. you paste to your own account.
+- Combat: blocks, red bar "cannot export in combat", queues reopen after `PLAYER_REGEN_ENABLED`
+- No network calls. Ever. Check TOC (9 files).
+- Copy-only. You paste to your own account.
 
-## copy pain
+## Copy Difficulty
 
-wow chat editbox truncates, linkifies, loses selection. this panel is one shortcut vs chat pain. web side 0 paste if clipboard permission succeeds.
+WoW chat EditBox truncates, linkifies, and loses selection. This panel is one shortcut versus chat friction. Web side needs zero paste if clipboard permission succeeds.

@@ -1,16 +1,16 @@
-### warband.pro companion
+### Warband.pro Companion
 
 [[Home]]
 
-**start**
+**Start**
 - [[Installation]]
 - [[Usage]]
 
-**integration**
+**Integration**
 - [[Warband-Integration]]
 - [[Import]]
 - [[Staleness]]
 
-**internals**
+**Internals**
 - [[Contract]]
 - [[Troubleshooting]]

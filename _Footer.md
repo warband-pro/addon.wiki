@@ -1,1 +1,1 @@
-maintained alongside warband-pro/app + warband-pro/addon. syncs on push. companion for warband.pro. mit. draft v0 until curseforge live.
+Maintained alongside Warband.pro App and Addon. Syncs on push. Companion for Warband.pro. MIT. Draft version 0 until CurseForge live.
