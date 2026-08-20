@@ -26,7 +26,7 @@ Store links above are the goal, not the current state. Use Releases until CurseF
 ## Use
 
 - `/warband` opens panel, auto-selected
-- `Ctrl+C` copies `wb1!...` (4-7 KB for 6 characters)
+- `Ctrl+C` copies `wb1!...` (4-7 KB slim, 26 KB full for 6 characters)
 - Warband.pro: hotkey `i` or click `[ Sync / Import ]` -> preview -> confirm
 
 Single-character: `/warband copy current`
@@ -36,11 +36,23 @@ Debug: `/warband status`, `/warband clear <name>`
 
 Bags, bank bags, reagent bank, Warband bank, gold, currencies with caps, professions, mail count, auctions count, lockouts per boss, keystone, vault rows, consumables cache.
 
-Skipped v1: Equipment (API has it), mounts/pet/toy full list, full recipe list, guild bank.
+Skipped v1: Equipment (API has it), mounts, pets, toys full list, full recipe list, guild bank.
 
 ## Why Multi By Default
 
-You play normally. Addon snapshots on bag/bank/currency/vault events, throttled 0.5s. No extra step. Saturday you paste once, get 0-6 current. Missing characters stay stale, not deleted.
+You play normally. Addon snapshots on bag, bank, currency, vault events, throttled 0.5 seconds. No extra step. Saturday you paste once, get 6 current. Missing characters stay stale, not deleted.
+
+## How The Site Uses It
+
+Import decodes in browser, confirms to D1, then reads back as facts:
+
+- Vault progress behind weekly reset gate, key in bag, phial count on raid line in Tonight Plan
+- Gold, free bag and bank slots as sortable columns on `/characters`
+- Warband gold total and bank credit line in camp inspector
+- Account-wide currencies near cap warnings
+- Item search: "where is my stuff" resolves name to ids against Blizzard Game Data, then matches locally. Numeric query works when Game Data is down.
+
+Every value keeps its own section freshness. Fresh under 6 hours, aging under 3 days, stale beyond, never when section never seen.
 
 ## Files
 

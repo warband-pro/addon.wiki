@@ -36,6 +36,48 @@ Client-side before D1 write:
 
 Web tests `src/__tests__/warband-import.test.ts`. Addon vectors `docs/contract/vectors/v1-min.wb1`.
 
+## Facts Projection
+
+Preview is rail-width decision about a paste that has not happened. Facts are what the app reads after paste.
+
+`warband-import.ts` exports:
+
+- `freshness(seenSec, nowMs)` -> dot from seconds stamp.
+- `freshnessMs(seenMs, nowMs)` -> same question from already converted milliseconds. `deriveFacts()` converts once so downstream holds ms only.
+- `freshnessVar(dot)` -> token map. One map so rail receipt and roster columns agree.
+- `deriveFacts(CharacterObject)` -> `AddonFacts` with gold, free slots, keystone, vault buckets, consumables, currencies, and `seenMs` in ms. Conversion seconds to ms happens exactly once here.
+- `purse(facts, bankGold)` -> summed character gold plus bank gold with reported count.
+- `currenciesNearCap(facts, {lastResetMs})` -> account-wide only, deduped by id, freshest reading wins, weekly caps dropped if before last reset.
+- `findItems(characters, warbank, ids)` -> every stack of ids by character and container. Bank counted once, hit stamped from containers actually matched.
+
+`lib/addon-cache.ts` is the only D1 reader: `readAddonSnapshot(db, userId)` -> map of CharacterObject, warbank, importedAtMs. Degrades to empty on schema drift, never throws for drift. `GET /api/addon/data` returns facts, never calls Blizzard, never 401s.
+
+Facts carry no policy. Whether a nine day old vault may be shown is consumer decision. `tonight.ts` discards vault before reset, roster dots age and shows anyway. Both are correct for their surface.
+
+## Item Search
+
+Where is my stuff is the feature per-item lists exist for, and the reason `MAX_DECODED_BYTES` is 1 MB.
+
+Addon stores `{id, count}` with no name. Name search is two steps, only first touches network:
+
+1. Resolve words to ids against `/data/wow/search/item` on a ClientCredentials token. Region independent on oauth.battle.net.
+2. Match ids against stored bags, bank, reagent bank, warbank tabs via `findItems()`. Pure, in `warband-import.ts`.
+
+Resolving query not inventory is why it is affordable. Full warband holds thousands of stacks across hundreds of ids. Resolving inventory would be one call per item. Resolving query is one per search and does not grow with warband.
+
+Numeric query skips step one. That is degradation path. When Game Data unreachable route returns `nameSearch: 'unavailable'` and UI says "name lookup unavailable, search by item id" rather than empty warband.
+
+Counting rules:
+
+- Warbank counted once, not per character. One vault, same reason it has own table.
+- Hit stamped from containers matched in. Bank-only hit takes `seenAt.bank` never borrows bag stamp.
+
+Filter composes with other predicates on `/characters`. `held` is SortKey excluded from persisted sort keys so restoring sort over absent column cannot show every row reading 0.
+
+## Announce
+
+Rail dispatches `wb:import` on success and surfaces that read facts re-fetch. Nothing reloads still holds for the block, but camp plan left showing pre-import advice is worse than reorder. This is one moment reorder under cursor is not surprise. It is what user pressed enter to cause. Announced not reached for, because rail has no business knowing which surface is mounted.
+
 ## Parser Hazard
 
 Any element whose raw text begins with `//` inside an Astro expression is deleted from output silently. Compiler reads `//` as line comment. No error.
