@@ -10,6 +10,7 @@
 /warband clear <name>
 /warband optimize        # prune characters not seen 90d
 /warband gear on|off     # export gear or not — captured data kept either way
+/warband perf            # scan timing, containers/slots walked, cache stats
 ```
 
 Flow: `/warband` -> auto-focused and highlighted -> `Ctrl+C`. `Esc` closes.
@@ -31,10 +32,13 @@ No `StaticPopupDialogs`. Custom frame has less taint.
 
 ## Snapshotting
 
-No OnUpdate scanner.
+No OnUpdate scanner. Container and gear/talent events mark a scope dirty and
+one 0.5s flush walks everything marked since the last flush — each scope
+walks only its own containers, so moving a bag item no longer touches the
+bank or warband tabs.
 
-- `BAG_UPDATE` 0.5s throttle -> bags + bag/bank gear
-- `BANKFRAME_OPENED` -> bank + bags + bank/warbank gear
+- `BAG_UPDATE` -> bags + bag gear + bag consumables
+- `BANKFRAME_OPENED` -> bank + warband bank tabs + their gear/consumables
 - `ACCOUNT_BANK_TAB_*` -> Warband bank tabs (shared)
 - `CURRENCY_DISPLAY_UPDATE` -> currencies
 - `PLAYER_MONEY`, `MAIL_INBOX_UPDATE`, `AUCTION_HOUSE_SHOW`
@@ -44,10 +48,14 @@ No OnUpdate scanner.
 
 Stored account-wide `WarbandProDB` guid-keyed. Under 200 KB for 6 characters. Under 2 MB memory.
 
+`/warband perf` reports scan timing, containers/slots walked, item-info cache
+hit rate, and memory — `/warband perf reset` zeroes the counters.
+
 ## Safety
 
-- Combat: blocks, red bar "cannot export in combat", queues reopen after `PLAYER_REGEN_ENABLED`
-- No network calls. Ever. Check TOC (9 files).
+- Combat: panel blocks, red bar "cannot export in combat", queues reopen after `PLAYER_REGEN_ENABLED`
+- Combat: container/gear/talent scans hold off the same way and flush the moment combat ends
+- No network calls. Ever. Check TOC (11 files).
 - Copy-only. You paste to your own account.
 
 ## Copy Difficulty
