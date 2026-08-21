@@ -34,9 +34,9 @@ Debug: `/warband status`, `/warband clear <name>`
 
 ## What It Captures
 
-Bags, bank bags, reagent bank, Warband bank, gold, currencies with caps, professions, mail count, auctions count, lockouts per boss, keystone, vault rows, consumables cache.
+Bags, bank bags, reagent bank, Warband bank, gold, currencies with caps, professions, mail count, auctions count, lockouts per boss, keystone, vault rows, consumables cache, gear (equipped + bag/bank item strings), talent loadout per spec.
 
-Skipped v1: Equipment (API has it), mounts, pets, toys full list, full recipe list, guild bank.
+Skipped: mounts, pets, toys full list, full recipe list, guild bank, best-in-bags ranking (site-side, not built).
 
 ## Why Multi By Default
 
@@ -56,7 +56,7 @@ Every value keeps its own section freshness. Fresh under 6 hours, aging under 3 
 
 ## Files
 
-Nine Lua files: `WarbandPro.toc`, `Init.lua`, `Store.lua`, `Scan.lua`, `Instances.lua`, `Bundle.lua`, `Export.lua`, `UI.lua`, `Vendor/LibDeflate.lua`
+Ten Lua files: `WarbandPro.toc`, `Init.lua`, `Store.lua`, `Scan.lua`, `Instances.lua`, `Gear.lua`, `Bundle.lua`, `Export.lua`, `UI.lua`, `Vendor/LibDeflate.lua`
 
 ## More
 

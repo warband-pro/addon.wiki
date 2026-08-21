@@ -13,7 +13,7 @@ From `src/lib/warband-import.ts` same numbers both sides. If thresholds move, mo
 
 `character_addon_cache.fetched_at_ms` is "when user last pasted". Section dot is "how current is this section".
 
-`seenAt.{lastSeen,bag,bank,warbank,currency,instance,vault,mail,auctions,profession}` Unix seconds WoW `time()` and `GetServerTime()`. Web converts to milliseconds exactly once in `deriveFacts()`. Every consumer downstream holds ms and uses `freshnessMs()`. Mistake reading seconds as milliseconds lands in 1970 all stale. Milliseconds as seconds lands in year 56000 all fresh forever. Tests assert both.
+`seenAt.{lastSeen,bag,bank,warbank,currency,instance,vault,mail,auctions,profession,gear,talents}` Unix seconds WoW `time()` and `GetServerTime()`. Web converts to milliseconds exactly once in `deriveFacts()`. Every consumer downstream holds ms and uses `freshnessMs()`. Mistake reading seconds as milliseconds lands in 1970 all stale. Milliseconds as seconds lands in year 56000 all fresh forever. Tests assert both.
 
 Consumers share one map `freshnessVar()`. Rail receipt and roster columns agree what fresh looks like. Never is muted not warning because unknown is quiet. Painting it red would say wrong about bank nobody opened.
 

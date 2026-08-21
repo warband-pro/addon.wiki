@@ -2,7 +2,7 @@
 
 ## Addon List Missing
 
-- Folder `_retail_/Interface/AddOns/WarbandPro/` has `WarbandPro.toc` with 9 files. Interface 120100 Retail Midnight.
+- Folder `_retail_/Interface/AddOns/WarbandPro/` has `WarbandPro.toc` with 10 files. Interface 120100 Retail Midnight.
 - Keep folder `WarbandPro` for SavedVariables `WarbandProDB` orphan-free. TOC Title wins display.
 
 ## /warband Does Nothing
@@ -68,6 +68,10 @@ Yes, intentional. Shared account-wide. Seeing 1 hour by Vocnar valid when export
 ## Heavy
 
 No OnUpdate scanner only 0.5s etc. Saved under 200 KB for 6 characters. Memory under 2 MB.
+
+## Gear Missing From Export
+
+`/warband gear off` was run at some point — check `/warband status`, the gear line shows "(off)". `/warband gear on` restores it in the next copy, no rescan needed, nothing captured was lost while it was off.
 
 ## Clipboard Permission Denied
 

@@ -9,6 +9,7 @@
 /warband status         # counts, bundle size, per-section ages, failures
 /warband clear <name>
 /warband optimize        # prune characters not seen 90d
+/warband gear on|off     # export gear or not — captured data kept either way
 ```
 
 Flow: `/warband` -> auto-focused and highlighted -> `Ctrl+C`. `Esc` closes.
@@ -32,12 +33,14 @@ No `StaticPopupDialogs`. Custom frame has less taint.
 
 No OnUpdate scanner.
 
-- `BAG_UPDATE` 0.5s throttle -> bags
-- `BANKFRAME_OPENED` -> bank + bags
+- `BAG_UPDATE` 0.5s throttle -> bags + bag/bank gear
+- `BANKFRAME_OPENED` -> bank + bags + bank/warbank gear
 - `ACCOUNT_BANK_TAB_*` -> Warband bank tabs (shared)
 - `CURRENCY_DISPLAY_UPDATE` -> currencies
 - `PLAYER_MONEY`, `MAIL_INBOX_UPDATE`, `AUCTION_HOUSE_SHOW`
 - `INSTANCE_LOCK_UPDATE`, vault events, `CHALLENGE_MODE_COMPLETED`
+- `PLAYER_EQUIPMENT_CHANGED`, `PLAYER_AVG_ITEM_LEVEL_UPDATE` -> equipped gear
+- `TRAIT_CONFIG_UPDATED`, `ACTIVE_COMBAT_CONFIG_CHANGED`, `PLAYER_SPECIALIZATION_CHANGED` -> talents
 
 Stored account-wide `WarbandProDB` guid-keyed. Under 200 KB for 6 characters. Under 2 MB memory.
 
