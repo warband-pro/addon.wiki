@@ -9,10 +9,10 @@ Goal: Warband.pro answers "who to play tonight" with location of gear, gold and 
 Not once a month. Four to ten times per night, ambient.
 
 1. Log out -> glance at second monitor -> `$ sync` -> API 1 minute fresh
-2. Loot Spark / open Vault 3/8 to 4/8 / Warband bank 200 Crests / AH mail 20 Phials -> addon snaps in 0.5s, no extra step
+2. Loot Spark / open Vault 3/8 to 4/8 / Warband bank 200 Crests / AH mail 20 Phials -> addon snaps in 0.5s, scope-only so bag move does not rewalk bank, no extra step
 3. Tap to export/import -> game on primary monitor, web on second, press `i` or click Import. If clipboard holds `wb1!` from 10 seconds ago (you just did `/warband` `Ctrl+C`) -> auto-grab via `navigator.clipboard.readText()` inside the click -> preview instantly, zero `Ctrl+V`. Otherwise text area is focused.
 4. Preview -> confirm -> D1 upserts per character. Missing characters stay stale.
-5. Tonight Plan updates using fresh consumables data.
+5. Tonight Plan updates using fresh consumables and vault rows.
 
 Saturday push: play Monday to Saturday, paste once before +12, all 6 current.
 
@@ -20,12 +20,14 @@ Saturday push: play Monday to Saturday, paste once before +12, all 6 current.
 
 After `wb1!` hits D1, `lib/addon-cache.ts` provides the only D1 reader and `deriveFacts()` projects one CharacterObject to facts every surface reads:
 
-- Tonight Plan: vault progress behind last reset gate, key in bag, phial count on raid line
+- Tonight Plan: vault progress behind last reset gate, now with rows that name which slot grows and audit versus API, key in bag, phial count on raid line
 - `/characters`: gold, free bag slots, free bank slots as sortable columns, each dotted from its own `seenAt`
 - Camp inspector: warband gold with count it covers, warbank credit line "1h ago (by Vocnar)", account-wide currencies near cap
 - Item search: per-item lists via `/api/addon/search`, rendered as filter on roster
 
 Facts never judge freshness. Consumer does. Tonight Plan discards vault before weekly reset. Roster still shows it dotted stale. Both correct for surface.
+
+Vault rows since 1.2.0 are additive: absent from every bundle before, null means older than field. Rows let Tonight Plan say "one more heroic boss raises slot you already have" without hardcoded `[2,4,6]`, and catch API behind client.
 
 ### Item Search
 
@@ -41,6 +43,8 @@ Resolving query is one call per search and does not grow with warband. Resolving
 Warbank counted once not per character. Hit stamped from containers matched in so bank-only hit uses `seenAt.bank`.
 
 After import, rail dispatches `wb:import` and surfaces re-fetch. Block line stamped in place, receipt survives.
+
+Warbank prune: `/warband clear` or `/warband optimize` keeps tabs and gold, drops `seenByGuid` and `seenByName` so UI never names a GUID that no longer has a snapshot. Web keeps vault row under `warband_bank_cache`, attribution moves to next seer.
 
 ## Sink
 
@@ -58,7 +62,7 @@ Bottom line: `API 12m · Addon 2h · Warbank 1d (by Vocnar)` is trust signal.
 
 - 0 Phials fresh -> hard block "hit auction house before raid"
 - 0 Phials 5 days old (yellow) -> grey "per last import 5 days ago, verify" not block
-- Vault addon often fresher than API if you just opened Vault on alt that API has not fetched
+- Vault addon often fresher than API if you just opened Vault on alt that API has not fetched, and rows audit difficulty when API disagrees
 - Crests near cap -> warning
 - Warband bank scattered, 47 Sparks across 3 characters -> consolidate
 - 120 Phials in Warbank from Vocnar -> do not block Vocgrim +12, just "consolidate first"

@@ -34,7 +34,7 @@ Client-side before D1 write:
 - Base64url -> bytes -> `DecompressionStream('deflate-raw')` not `deflate` (zlib header addon does not emit, use raw or `pako.inflateRaw`)
 - Throws on invalid input.
 
-Web tests `src/__tests__/warband-import.test.ts`. Addon vectors `docs/contract/vectors/v1-min.wb1`.
+Web tests `src/__tests__/warband-import.test.ts`. Addon vectors `docs/contract/vectors/v1-min.wb1`, `v1-gear.wb1`, `v1-vault.wb1`.
 
 ## Facts Projection
 
@@ -45,7 +45,7 @@ Preview is rail-width decision about a paste that has not happened. Facts are wh
 - `freshness(seenSec, nowMs)` -> dot from seconds stamp.
 - `freshnessMs(seenMs, nowMs)` -> same question from already converted milliseconds. `deriveFacts()` converts once so downstream holds ms only.
 - `freshnessVar(dot)` -> token map. One map so rail receipt and roster columns agree.
-- `deriveFacts(CharacterObject)` -> `AddonFacts` with gold, free slots, keystone, vault buckets, consumables, currencies, and `seenMs` in ms. Conversion seconds to ms happens exactly once here.
+- `deriveFacts(CharacterObject)` -> `AddonFacts` with gold, free slots, keystone, vault buckets with optional rows, consumables, currencies, and `seenMs` in ms. Conversion seconds to ms happens exactly once here.
 - `purse(facts, bankGold)` -> summed character gold plus bank gold with reported count.
 - `currenciesNearCap(facts, {lastResetMs})` -> account-wide only, deduped by id, freshest reading wins, weekly caps dropped if before last reset.
 - `findItems(characters, warbank, ids)` -> every stack of ids by character and container. Bank counted once, hit stamped from containers actually matched.
@@ -53,6 +53,10 @@ Preview is rail-width decision about a paste that has not happened. Facts are wh
 `lib/addon-cache.ts` is the only D1 reader: `readAddonSnapshot(db, userId)` -> map of CharacterObject, warbank, importedAtMs. Degrades to empty on schema drift, never throws for drift. `GET /api/addon/data` returns facts, never calls Blizzard, never 401s.
 
 Facts carry no policy. Whether a nine day old vault may be shown is consumer decision. `tonight.ts` discards vault before reset, roster dots age and shows anyway. Both are correct for their surface.
+
+### Vault rows
+
+Since addon 1.2.0, `weeklyVault` buckets carry optional `rows[]`. Each row is `{t}` threshold, `{p}` progress, `{l}` level raw, `{d}` difficulty name for raid only. Absent from every bundle before 1.2.0, so decoder treats null as older than field, never empty array. Row with no threshold dropped. Consumer must not resolve `l` itself, and must not compare `l` across buckets. Missing `d` is client declining, not unknown. This lets Tonight Plan say "one more heroic boss raises slot you already have" without hardcoded `[2,4,6]`.
 
 ## Item Search
 
@@ -93,4 +97,4 @@ Fix: never write literal `//` in `.cmt` text. Mark is `.cmt::before` CSS. Litera
 
 ## Tonight Plan
 
-After confirm, scorer re-reads consumables rollup (`tonight.ts`, `warband-import.ts` types). Freshness changes block to grey text.
+After confirm, scorer re-reads consumables rollup (`tonight.ts`, `warband-import.ts` types). Freshness changes block to grey text. Vault rows let it name which slot grows on next boss, and warn when API vault is a pull behind.
