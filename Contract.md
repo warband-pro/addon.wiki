@@ -1,6 +1,6 @@
 # Contract wb1!
 
-Law for addon Lua and web D1. Any field change bumps version and requires web importer update same day.
+Law for addon Lua and web D1. Any field change bumps version and needs web importer update same day.
 
 ## Format
 
@@ -11,7 +11,8 @@ wb1! + base64url( raw-deflate( json ) )
 No newline, single line. WoW EditBox is large but avoids whitespace.
 
 - `wb0!` Camp DNA share URL, existing
-- `wb1!` Inventory, lockouts, gear, talents, vault rows, this repo v1
+- `wb1!` Inventory bundle (this repo v1) — it also carries lockouts, gear, talents, vault rows; additive rather than waiting on `wb2!`
+- `wbc1!` Return direction, cleanup list site to addon, added 1.4.0
 - `wb2!` Reserved, unused
 
 One envelope for 1 and 20 characters so decoder has no branch.
@@ -21,7 +22,7 @@ One envelope for 1 and 20 characters so decoder has no branch.
 ```json
 {
   "v":1,
-  "addon":"1.2.0",
+  "addon":"1.4.0",
   "exportedAt":1724001234,
   "gameVersion":"12.1.0",
   "interface":120100,
@@ -31,20 +32,20 @@ One envelope for 1 and 20 characters so decoder has no branch.
 }
 ```
 
-Character fields: guid, name, realm slug, faction, class, race file token, level, gold, bags[], bank[], reagentBank, mail, auctions, currencies[], professions[], instances[], bosses killed boolean in encounter order plus name, world bosses[], keystone{}, runs[], score, weekly Vault map with rows, consumables rolled up phial/potion/food/rune, gear[], talents{}, seenAt stamps.
+Each character carries guid, name, realm slug, faction, class, race file token (example `NightElf` not "Night Elf"), level, gold, bags and bank and reagent bank, mail and auctions, currencies and professions, instances and bosses (killed boolean in encounter order plus name), world bosses, keystone and runs and score, weekly vault map with rows, consumables rolled up (phial, potion, food, rune), gear and talents, plus seenAt stamps.
 
-All `_at` times are Unix seconds UTC from `time()`, not milliseconds. Null if never seen. Web converts once in `deriveFacts()`.
+All `_at` times are Unix seconds UTC from `time()` (not milliseconds). Null if never seen. Web converts once in `deriveFacts()`.
 
 - Bank never opened: `free=null`, `items=[]` -> unknown versus empty. UI prints "Not opened" not "0 free".
-- Warband bank sits at payload root, not per character. Repeating five tabs across six characters cost about 22 KB because deflate 32 KB window cannot fold copies. Each character still carries `seenAt.warbank` for dots, and `seenByName` is the credit line "Warband Bank 1h ago (by Vocnar)". On `/warband clear` or `/warband optimize`, tabs and gold remain, attribution is cleared so UI never names a GUID that no longer has a snapshot.
+- Warband bank sits at payload root, not per character. Repeating five tabs across six characters cost about 22 KB because deflate 32 KB window cannot fold copies (measured). Each character still carries `seenAt.warbank` for dots, and `seenByName` is credit line "Warband Bank 1h ago (by Vocnar)". On clear or optimize, tabs and gold remain, attribution cleared so UI never names missing GUID.
 - `currencies.maxQuantity` 0 = no cap, `weeklyMax` 0 = not weekly-capped. `earnedThisWeek` is how much of `weeklyMax` earned so far, gated on web weekly reset clock before trust.
-- Consumables derived cache for Tonight Plan speed. Absent = unknown not zero, prevents hard block on 0 Phials when we did not look. `healthPotion` and `tempPotion` absent until id table filled.
+- Consumables derived cache for Tonight Plan speed (fast lookup, no scan). Absent = unknown not zero, prevents hard block on 0 Phials when we did not look. `healthPotion` and `tempPotion` absent until id table filled.
 - Items inventory only, no bonus IDs, no enchant, no sockets. `gear[]` carries that detail. Link optional behind `includeLinks`.
 - `race` is `UnitRace` file token, not localized display. `NightElf` not "Night Elf", `Scourge` not "Undead".
 
-## Gear and talents (1.1.0)
+## Gear and talents 1.1.0
 
-Equipped gear needs no addon for enchants and bonus IDs. Blizzard Profile API already returns them. `gear[]` fills the gap the API cannot see: bag and bank items, plus equipped again so both halves compare from same snapshot.
+Equipped gear needs no addon for enchants and bonus IDs. Blizzard Profile API already returns them. `gear[]` fills gap API cannot see: bag and bank items, plus equipped again so both halves compare from same snapshot.
 
 ```json
 {"slot":1,"where":"equipped","id":212018,"ilvl":639,"s":"item:212018::::::::80:250::9:6:...:::"}
@@ -57,7 +58,21 @@ Equipped gear needs no addon for enchants and bonus IDs. Blizzard Profile API al
 - `talents{activeSpecID, specs[]}`. Only active spec loadout readable, so `specs[]` accumulates across switches. `loadout` is `C_Traits.GenerateImportString`, same as in-game Copy button.
 - `/warband gear on|off` toggles export only. Stored data untouched.
 
-## Weekly vault rows (1.2.0)
+## Gear 1.3.0 fields
+
+Additive on `wb1!`, optional, bag/bank/warbank entries only. Equipped entries do not carry them because Profile API already has name and quality.
+
+- `n`: display name, off same hyperlink `s` came from. Website has no item-id-to-name lookup, so without this cleanup row renders as bare id.
+- `q`: numeric quality 0 Poor to 5 Legendary
+- `b`: soulbound, emitted only when true, absence means not bound, matching `bags[].isBound`. BoE guard depends on that reading.
+- `cls`: item class id, 2 Weapon, 4 Armor, `GetItemInfoInstant` position 6
+- `sub`: item subclass id, `GetItemInfoInstant` position 7, verbatim and uninterpreted. For armor it is 1 Cloth to 4 Plate on eight slots that have weight, and cloak reports 1 as well which is not weight and not claim only cloth wearers may equip. Necks, rings, trinkets report 0. With `cls` this lets site call item unwearable by this class, and slot says whether question is answerable.
+
+Sub is subclass, not armor weight, and slot is what tells them apart. Subclass 1 means Cloth on head, shoulders, chest, waist, legs, feet, wrists, hands. On slot 15 it means cloak, item every class wears. Addon sends what `GetItemInfoInstant` returned and interprets neither. Consumer that tests subclass against class proficiency must first check slot is one of eight, or it will call every cloak in plate wearer bags unwearable. Warband.pro did exactly that until 2026-08-23; verdict rides `wbc1!` back as disenchant, cost is destroyed item rather than wrong row.
+
+Correction 2026-08-23: bag, bank, warbank gear never reached wire between 1.1.0 and 1.3.0. `ns.itemInfo` read icon where it meant equipLoc, so `EQUIPLOC_SLOT` missed every item and `Gear.Visit` returned early every time. Equipped gear unaffected, which is why nobody noticed. Fixed in 1.3.0 and pinned by `tools/gear-test.lua` (fixture puts valid equipLoc string in icon position).
+
+## Weekly vault rows 1.2.0
 
 Bucket carries summary, rows carry truth. Additive on `wb1!`, absent from every bundle before 1.2.0.
 
@@ -68,23 +83,63 @@ Bucket carries summary, rows carry truth. Additive on `wb1!`, absent from every 
 - `unlocked` is how many of three slots earned, `threshold` is next still reachable and absent once all three earned.
 - Bucket keys from `Enum.WeeklyRewardChestThresholdType` as client shipped it, unknown types dropped.
 - `rows[]`: `{t}` threshold, `{p}` progress, `{l}` level raw, `{d}` difficulty resolved. Three per bucket, about 90 bytes before deflate.
-- Summary fields are summary of rows, and collapse was lossy: bucket only carries next threshold, so thresholds of earned slots were gone, and "one more heroic boss raises slot you already have" could not be said without hardcoded `[2,4,6]`.
 - Rules:
   - `l` means different per row: keystone level on `mplus`, difficulty id on `raid`. Do not compare across buckets.
-  - `d` sent for `raid` only, and only when `GetDifficultyInfo` answered. Missing `d` is client declining, never assume LFR. Not sent on `mplus` because `GetDifficultyInfo(14)` returns "Normal" whether 14 is raid difficulty or +14 key, plausible wrong is worse than none.
+  - `d` sent for `raid` only, and only when `GetDifficultyInfo` answered. Missing `d` is client declining, never assume LFR. Not sent on `mplus` because `GetDifficultyInfo(14)` returns "Normal" whether 14 is raid difficulty or +14 key; plausible wrong is worse than none.
   - `level` on `raid` bucket no longer sent. Max across rows whose ordering it does not own is wrong for difficulty ids: LFR 17 sorts above Mythic 16, so best could be worst. `rows[].d` is what reader wanted.
 
 Vectors: `v1-vault.json` / `v1-vault.wb1` round-trip 705 B JSON to 476 B wire.
 
+## Return direction wbc1! 1.4.0
+
+Cleanup list site to addon. Separate channel so it versions on own schedule. Both sides recognise other prefix and say where string belongs rather than that it is broken.
+
+Envelope identical to `wb1!` reversed: canonical JSON (no whitespace, keys sorted), raw deflate (no zlib header), base64url no padding, prefix `wbc1!`.
+
+Payload:
+
+```json
+{
+  "v":1,
+  "generatedAt":1724000000,
+  "chars":[{"guid":"Player-1-TEST","name":"Vocnar","items":[
+    {"k":"de","id":221151,"s":"item:221151::...","r":"unusable","ilvl":610},
+    {"k":"de","id":215135,"s":"item:215135::...","r":"gap","g":56,"ilvl":570}
+  ]}]
+}
+```
+
+- `v` format version 1, hard reject on different value
+- `generatedAt` unix seconds, no expiry
+- `chars[].guid` match key, `name` display only
+- `items[].k` verdict: `sell`, `de`, `del`
+- `items[].id` display and sanity check
+- `items[].s` identity key, verbatim item string as addon sent it
+- `items[].r` why: `gap` far below equipped, `unusable` wrong armor class
+- `items[].g` item levels below equipped it would replace, only when `r` is `gap`
+- `items[].ilvl` own level, optional
+
+Matching is by item string and nothing else. Wire carries no bag coordinates deliberately. Bag position captured at export time is stale by time string comes back. `C_Container.UseContainerItem` on slot that moved sells whatever is there now. Only way to be sure is to never carry coordinate.
+
+`Junk.Resolve()` walks live bags at display time and matches on `s`. Verdict finds item it was written about, or finds nothing and panel says how many are no longer in bags. Coordinates come from walk that just happened, never from storage.
+
+Verdict applies to every live match of its `s`. Website sends one entry per distinct string, duplicates collapsed before encoding, because two items with same item string are same item in every respect game exposes, including uniqueID field string itself carries.
+
+String from another account matches nothing, panel says so. Guid simply does not appear in `WarbandProDB.chars`.
+
+Reader caps: input wire 40 KB, decoded 512 KB, JSON nesting depth 16. `Import.JSONDecode` is hand-rolled strict, accepts exactly grammar `Bundle.JSON` emits, rejects trailing garbage, does not use `loadstring` (tools validate build fails if present).
+
+Vectors: `wbc1-min.json` / `wbc1-min.wbc1` golden, byte-identical to what `cleanup.ts` emits.
+
 ## Implementation gotchas
 
-1. Not `LibDeflate:EncodeForPrint`. That uses own 6-bit alphabet neither Base64 nor Base64url, swap `+/` for `-_` cannot make `atob` readable. Addon carries real RFC 4648 Section 5 encoder.
-2. Raw deflate not zlib. `CompressDeflate` emits bare stream no header, `DecompressionStream('deflate')` rejects. Must use `'deflate-raw'` or `pako.inflateRaw`.
+1. Not `LibDeflate:EncodeForPrint`. That uses own 6-bit alphabet neither Base64 nor Base64url, so swapping `+/` for `-_` cannot make `atob` readable. Addon carries real RFC 4648 Section 5 encoder (verified byte-for-byte against Node).
+2. Raw deflate not zlib. `CompressDeflate` emits bare stream no header, `DecompressionStream('deflate')` rejects. Must use `'deflate-raw'` or `pako.inflateRaw` (six bytes difference if you switch to `CompressZlib`).
 
 ## Caps
 
 - 20 characters max.
-- 1 MB decoded not 25 KB. Measured: 1 full 39 KB JSON 8.6 KB wire, 6 154 KB / 26 KB, 20 474 KB / 73 KB. Enforced chunk-by-chunk during inflate not after.
+- 1 MB decoded not 25 KB. Measured: 1 full 39 KB JSON 8.6 KB wire, 6 154 KB / 26 KB, 20 474 KB / 73 KB. Enforced chunk-by-chunk during inflate not after (bomb guard).
 - Validated `v==1`, array 1..20, each guid plus name plus `seenAt.lastSeen`.
 
 Wire: LibDeflate level 9 to base64url strip `=` to prefix.
@@ -95,12 +150,14 @@ Wire: LibDeflate level 9 to base64url strip `=` to prefix.
 - Character missing from bundle means not gone, old snapshot aging red.
 - Consumables absent until id table filled means absent not zero.
 - `rows` null means bundle older than field, never `[]`. Row with no threshold dropped, not defaulted to 0. Empty set becomes null again.
+- `b` absent on 1.3.0 bundle means not bound, BoE case worth money, cleanup must not quietly vendor. Guard dates bundle by `cls`, sent unconditionally on every bag entry by 1.3.0, so presence proves dialect in which missing `b` is statement; guard stands down for older bundle rather than guessing.
 
 ## Vectors
 
 - `docs/contract/vectors/v1-min.json` / `v1-min.wb1`
-- `v1-gear.json` / `v1-gear.wb1` - one character, gear and 2-spec talents
-- `v1-vault.json` / `v1-vault.wb1` - vault rows, three per bucket
+- `v1-gear.json` / `v1-gear.wb1` one character, gear and 2-spec talents, now with `n` `q` `b` `cls` `sub`
+- `v1-vault.json` / `v1-vault.wb1` vault rows, three per bucket
+- `wbc1-min.json` / `wbc1-min.wbc1` cleanup return direction golden
 - All checked by `node tools/vector.mjs`, regenerate with `--write`
 
 ## Warbank split
@@ -109,6 +166,6 @@ Root plus `warband_bank_cache` one row per user. Each character `seenAt.warbank`
 
 ## Versioning
 
-Single `wb1!` version strict. Any field change bumps prefix and breaks paste if sides disagree. Web checks prefix first. Minor is new optional field, still reads old. Patch is addon only, shape same.
+Single `wb1!` version strict. Any field change bumps prefix and breaks paste if sides disagree. Web checks prefix first. Minor is new optional field, still reads old. Patch is addon only, shape same. `wbc1!` versions independently.
 
 Spec lives in addon repo, enforced in app `src/lib/warband-import.ts`.

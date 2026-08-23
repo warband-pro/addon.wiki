@@ -2,7 +2,7 @@
 
 Site shows per-character dot and hover. Freshness lives per-section inside payload not on D1 row, because bundle pasted this minute can carry 9-day-old bank.
 
-## Thresholds Mirroring Addon ns.dot() In Init.lua
+## Thresholds mirroring addon ns.dot() in init.lua
 
 From `src/lib/warband-import.ts` same numbers both sides. If thresholds move, move both.
 
@@ -19,41 +19,45 @@ Consumers share one map `freshnessVar()`. Rail receipt and roster columns agree 
 
 `currenciesNearCap()` only reads account-wide currencies and dedupes by id. Freshest reading wins. Weekly caps need reset gate `lastResetMs`. Lifetime cap reads from any stamp because wallet does not empty on Tuesday.
 
-## UI
+## Ui
 
 - Site Inspector "Addon import" section
-- Hover "Bags 2h ago, Bank 5d (open bank to refresh), Warbank 14d"
+- Hover "Bags 2h ago, Bank 5d (open bank to refresh), Warbank 14d, Gear 3d, Talents 2h"
 - Tonight Plan
   - 0 Phials fresh 20 minutes -> hard block "Hit auction house before raid"
   - 0 Phials 5 days old -> grey "Per last import 5 days ago verify" not block
 - Preview table on import keeps old snapshot if character missing from bundle -> aging red, never deleted. Missing not gone.
+- `/characters` level column uses `resolveLevel` max across API, camp snapshot, addon. Addon authoritative exactly once after ding before logout.
 
-## Unknown Versus Zero
+## Unknown versus zero
 
 - Bank never opened -> omit -> UI "Not opened" not "0 free" (0 free reads as full, sends player to clear space they have)
 - Consumables unknown until ID table filled -> absent not zero (Tonight Plan would hard block on 0)
+- Gear never sent -> `gearCount:null` not 0. Gear empty but key present never occurs, addon omits key when none.
+- Talents never seen -> absent, not empty array. Addon encoder emits empty table as `[]`, `normalizeTalents` treats non-object as absent.
+- Vault rows null -> bundle older than field, never `[]`. Row with no threshold dropped.
 
 Data never deletes, stale lowers confidence.
 
-## Warband Bank Trust
+## Warband bank trust
 
 - Warbank seen 1 hour ago by Vocnar still present even if you exported from Voctara who did not open bank -> shared account-wide tabs.
 - Dots "Warbank 1h (by Vocnar)" credit line.
 - Tabs account-wide `warband_bank_cache` one row per user, character `seenAt.warbank` per character for who last stood at banker.
 
-## Freshness Line Why Sink Matters
+## Freshness line why sink matters
 
 Top-right `[ Sync / Import ]` bottom small `API 12m · Addon 2h · Warbank 1d (by Vocnar)` is immediate trust signal.
 
-## Addon Panel Freshness
+## Addon panel freshness
 
 Export header `6 characters · freshest 12m · Warbank 1h (by Vocnar)` so you know before copying if content is stale.
 
-## Sync Consideration
+## Sync consideration
 
 Battle.net side `$ sync` refreshes roster, vitals, lockouts and reloads (deliberate, rail `$ sync` block is server-rendered, in-place would leave freshness readout stale). Addon import never reloads, only line stamped.
 
 ## Tested
 
-- Vectors `v1-min.json` sanity
-- Manual: open bank -> export -> paste -> hover shows bank now fresh green
+- Vectors `v1-min.json` sanity, `v1-gear` with new fields, `v1-vault` rows, `wbc1-min` golden
+- Manual: open bank -> export -> paste -> hover shows bank now fresh green, gear count updates, talents spec appears after switch

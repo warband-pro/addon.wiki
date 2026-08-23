@@ -2,7 +2,7 @@
 
 Addon for [warband.pro](https://warband.pro). Answers "who do I play tonight" with real data.
 
-Problem: Blizzard API gives 14 fields per character. No bags, bank, Warband bank, gold, currencies, vault, lockouts. This addon reads them in-game, exports one string, Warband.pro imports it.
+Problem: Blizzard API gives 14 fields per character. No bags, bank, Warband bank, gold, currencies, vault, lockouts. This addon reads them in-game, exports one string, Warband.pro imports it. Return direction `wbc1!` brings a cleanup list back.
 
 Retail Midnight 12.1 only. No network calls. Lightweight.
 
@@ -10,7 +10,7 @@ Retail Midnight 12.1 only. No network calls. Lightweight.
 
 - GitHub Releases: [warband-pro/addon Releases](https://github.com/warband-pro/addon/releases) - works now
 - CurseForge: [Warband.pro Companion](https://www.curseforge.com/wow/addons/warband-pro-companion) (ID 1660174) - uploaded, page 404s until moderation clears
-- Wago: [Warband.pro Companion](https://addons.wago.io/addons/warband-pro-companion) (ID RNLkzbGo) - project exists, no file uploaded yet
+- Wago: [Warband.pro Companion](https://addons.wago.io/addons/warband-pro-companion) (ID RNLkzbGo) - project exists, upload lands with next release
 - WoWInterface: no project yet
 
 ```
@@ -25,24 +25,25 @@ Store links above are the goal, not the current state. Use Releases until CurseF
 
 ## Use
 
-- `/warband` opens panel, auto-selected
+- `/warband` opens panel on Export tab, auto-selected
 - `Ctrl+C` copies `wb1!...` (4-7 KB slim, 26 KB full for 6 characters)
 - Warband.pro: hotkey `i` or click `[ Sync / Import ]` -> preview -> confirm
+- `/warband junk` opens Import tab, paste `wbc1!` cleanup list, sell or disenchant
 
 Single-character: `/warband copy current`
 Debug: `/warband status`, `/warband clear <name>`
 
-## What It Captures
+## What it captures
 
-Bags, bank bags, reagent bank, Warband bank, gold, currencies with caps and earned this week, professions, mail count, auctions count, lockouts per boss, keystone, vault rows since 1.2.0, consumables cache, gear (equipped plus bag and bank item strings), talent loadout per spec.
+Bags, bank bags, reagent bank, Warband bank, gold, currencies with caps and earned this week, professions, mail count, auctions count, lockouts per boss, keystone, vault rows since 1.2.0, consumables cache, gear (equipped plus bag, bank, warbank with item string, ilvl, name, quality, bind state, class and subclass), talent loadout per spec.
 
 Skipped: mounts, pets, toys full list, full recipe list, guild bank, best-in-bags ranking (site-side, not built).
 
-## Why Multi By Default
+## Why multi by default
 
 You play normally. Addon snapshots on bag, bank, currency, vault events, throttled 0.5 seconds, scope-only so bag move does not rewalk bank. No extra step. Saturday you paste once, get 6 current. Missing characters stay stale, not deleted.
 
-## How The Site Uses It
+## How the site uses it
 
 Import decodes in browser, confirms to D1, then reads back as facts:
 
@@ -50,13 +51,14 @@ Import decodes in browser, confirms to D1, then reads back as facts:
 - Gold, free bag and bank slots as sortable columns on `/characters`
 - Warband gold total and bank credit line in camp inspector
 - Account-wide currencies near cap warnings
-- Item search: "where is my stuff" resolves name to ids against Blizzard Game Data, then matches locally. Numeric query works when Game Data is down.
+- Item search: "where is my stuff" resolves name to ids against Blizzard Game Data, then matches locally. Numeric query works when Game Data is down
+- Cleanup: `/gear` audits owned gear and emits `wbc1!` list, addon resolves live bags and offers Sell and Disenchant
 
 Every value keeps its own section freshness. Fresh under 6 hours, aging under 3 days, stale beyond, never when section never seen.
 
 ## Files
 
-Eleven Lua files: `WarbandPro.toc`, `Init.lua`, `Store.lua`, `Scan.lua`, `Instances.lua`, `Gear.lua`, `Perf.lua`, `Bundle.lua`, `Export.lua`, `UI.lua`, `Vendor/LibDeflate.lua`
+Fourteen Lua files: `WarbandPro.toc`, `Init.lua`, `Store.lua`, `Scan.lua`, `Instances.lua`, `Gear.lua`, `Perf.lua`, `Bundle.lua`, `Export.lua`, `Import.lua`, `Junk.lua`, `UI.lua`, `Core.lua`, `Vendor/LibDeflate.lua`
 
 ## More
 
