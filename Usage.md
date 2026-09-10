@@ -4,9 +4,12 @@
 
 ```
 /warband                # panel, Export tab
-/warband junk           # panel, Import tab, cleanup list
+/warband roster          # panel, Roster tab, the grid
+/warband junk           # panel, Import tab, clear-out list plus gear sets
 /warband options        # panel, Options tab
+/warband equip          # equip stored set for current spec, no window
 /warband copy           # bundle wb1! multi-character default
+/warband copy 2         # next twenty, for warbands over 20 characters
 /warband copy current   # one character
 /warband status         # counts, bundle size, per-section ages, failures
 /warband clear <name>
@@ -19,11 +22,27 @@ Flow: `/warband` -> auto-focused and highlighted -> `Ctrl+C`. `Esc` closes.
 
 ## UI
 
-One frame, `WarbandProFrame`, with Blizzard tabs: Export, Import, Options. `/warband` and compartment open Export, `/warband junk` opens Import, `/warband options` opens Options. Esc closes via `UISpecialFrames`, window drags, clamps to screen.
+One frame, `WarbandProFrame`, with Blizzard tabs: Roster, Export, Import, Options. `/warband` and the compartment open Export, `/warband roster` opens Roster, `/warband junk` opens Import, `/warband options` opens Options. Esc closes via `UISpecialFrames`, window drags, clamps to screen.
 
 Built from Blizzard templates: `ButtonFrameTemplate` for chrome, `PanelTabButtonTemplate` plus `PanelTemplates_*` for tabs, `InputBoxTemplate` for paste field, `InsetFrameTemplate` for text wells, `UIPanelButtonTemplate` and `UICheckButtonTemplate` for controls. Looks like the client and inherits UI scale, font scale, colorblind text.
 
-No Ace, no LibStub registration, no minimap button. Compartment only. Mixin calls guarded.
+No Ace, no LibStub registration. Minimap button since 1.5.0, hand-built with no library. Mixin calls guarded.
+
+### Roster Tab
+
+Added 1.9.0. The grid: every character across the top, everything the addon knows about them down the side. Vault and keystone, lockouts, currencies, gold and pockets, trade-skill cooldowns, warbank line at the bottom.
+
+Characters are columns and tracked things are rows, because the question is which of them still has this, and that reads across. Absent draws an empty cell, never a zero: a blank column means nobody looked, not nothing there. A row nobody has a value for is not drawn. Every number went through `ns.safe` on the way into the DB, so the grid cannot throw in the middle of a raid.
+
+Click a group's label and its rows fold away, header stays with the count it is holding. Currency rows are this season's, at cap is red; an option shows every currency instead. Cooldown rows treat an expired stamp as the useful state: a `readyTime` in the past means ready.
+
+`/warband` opens the window at 680x520, eight columns. It drags from a corner grip, size and position remembered.
+
+### Minimap Button
+
+Added 1.5.0, on by default. Click for the export string, right click for the Options tab, drag to move it round the ring. The face is the void crystal, the same texture the window wears as its portrait. Toggle in Options tab or `/warband minimap off`. The compartment entry stays as well, for the player who turned this button off.
+
+Hover is the read: vault rows, keystone, lockouts, capped currencies across the warband.
 
 ### Export Tab
 
@@ -35,10 +54,16 @@ No Ace, no LibStub registration, no minimap button. Compartment only. Mixin call
 
 ### Import Tab
 
-Clear-out list, string warband.pro sends back (`wbc1!`), decoded by Import.lua, resolved against live bags by Junk.lua:
+Everything warband.pro sends back in one box, one string. Native `InputBoxTemplate` paste field at top. Decodes on paste and clears itself. Rejections print decoder sentence.
 
-- Native `InputBoxTemplate` paste field at top. Decodes on paste and clears itself. Rejections print decoder sentence.
-- One row per resolved item: quality-colored name, item level, reason (cannot wear, N behind, grey), then `[Sell]` and, for enchanters, secure `[Disenchant]`.
+**Gear-set row**, between the paste field and the junk list, since 1.6.0:
+
+- One status line: `3 to equip · 1 already worn · 1 missing (1 in your bank) · set from 2h ago`, plus each item's estimated gain since 1.14.0 (`+2.1% est.` per piece, summed in the status line).
+- One row per item on the wire since 1.10.0, in slot order: icon, slot (`ring 2`, `main hand`), name in quality color with item level, and where it is right now: `worn`, `in bags` (the button will equip it), `in your bank` or `not in your bags` (an errand first). Hovering a row opens the client's own item tooltip off the wire's item string.
+- One `[Equip N & save set]` button. Counts come from a resolve at render time, so it never promises an equip it cannot find. The equip runs under the player's click, the server verifies it, and only then the Equipment Manager set saves. The set is named for the spec with the spec's icon since 1.11.0 (`Protection`, not a branded name).
+- One setup per spec since 1.8.0. Switching spec switches which set the row offers, no dropdown. When the setup belongs to another spec the row says so and names the count stored for others. `/warband equip` is the same button without the window, bindable to an action bar.
+
+Junk rows under it: one row per resolved item with quality-colored name, item level, reason (`cannot wear` / `N behind` / `grey` / `already wearing one` / `you own a better one`), then `[Sell]` and, for enchanters, secure `[Disenchant]`.
 
 Rows are real Buttons, disenchant row is `SecureActionButtonTemplate`. Pool built once at first open, attributes re-baked out of combat on redraw. Nothing created during fight.
 
@@ -48,6 +73,8 @@ Sell is dark away from merchant rather than hidden. Row that changes shape when 
 
 Greys found here, not sent. Website copy is as old as last paste, vendor trash only worth listing if current.
 
+**Talent builds** ride the same string: the assignments the player made on the site (raid / mythic+ / delve per spec) resolve against the addon's named loadouts, per spec since 1.8.0. A build deleted in game stops being exported (1.12.1); the site stops offering what the client no longer holds.
+
 ### Options Tab
 
 Native checkboxes over same `WarbandProDB.opts` slash commands write:
@@ -55,6 +82,8 @@ Native checkboxes over same `WarbandProDB.opts` slash commands write:
 - Capture gear (`includeGear`), rescans immediately when turned on
 - Include item links (`includeLinks`), debug toggle previously only in SavedVariables
 - Open clear-out list at merchants (`autoJunk`, off by default), at `MERCHANT_SHOW` if resolved list has rows, opens Import tab by itself and closes at `MERCHANT_CLOSED` unless player switched tabs. Never auto-opens in combat, never over existing window.
+- Show the minimap button (`minimap`, on by default), same switch as `/warband minimap on|off`.
+- Show every currency in the Roster grid (`allCurrencies`, off by default), the escape hatch: off, the grid lists what the game is still metering and its header counts what it left out.
 
 No UI-scale option. Window inherits player scale by being built from client parts.
 
@@ -86,7 +115,7 @@ Gear 1.3.0: bag, bank, warbank entries carry name, quality, bind state, class an
 
 - Combat: panel blocks, red bar "cannot export in combat", queues reopen after `PLAYER_REGEN_ENABLED`
 - Combat: container and gear and talent scans hold off same way and flush when combat ends
-- No network calls. Ever. Check TOC, 14 files.
+- No network calls. Ever. Check TOC, 17 files.
 - Copy-only. You paste to your own account.
 
 ## Copy Difficulty

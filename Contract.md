@@ -11,8 +11,9 @@ wb1! + base64url( raw-deflate( json ) )
 No newline, single line. WoW EditBox is large but avoids whitespace.
 
 - `wb0!` Camp DNA share URL, existing
-- `wb1!` Inventory bundle (this repo v1) — it also carries lockouts, gear, talents, vault rows; additive rather than waiting on `wb2!`
-- `wbc1!` Return direction, cleanup list site to addon, added 1.4.0
+- `wb1!` Inventory bundle (this repo v1): it also carries lockouts, gear, talents, vault rows, cooldowns, rested experience; additive rather than waiting on `wb2!`
+- `wbc1!` Return direction, site to addon, added 1.4.0. One string since 1.8.0: clear-out list, gear setups, talent build assignments
+- `wbg1!` Equip direction, added 1.6.0. The site stopped emitting it in 1.8.0 when its set folded into `wbc1!`; the addon still reads it so an old clipboard paste keeps working
 - `wb2!` Reserved, unused
 
 One envelope for 1 and 20 characters so decoder has no branch.
@@ -92,7 +93,9 @@ Vectors: `v1-vault.json` / `v1-vault.wb1` round-trip 705 B JSON to 476 B wire.
 
 ## Return direction wbc1! 1.4.0
 
-Cleanup list site to addon. Separate channel so it versions on own schedule. Both sides recognise other prefix and say where string belongs rather than that it is broken.
+Everything warband.pro has to say, since 1.8.0. Three sections per character: `items` is the clear-out list, `gear` is the setups best-in-bags picked, `builds` is which saved talent build the player assigned to which kind of night. The prefix is `wbc1!` for history (it was the cleanup wire when named), and each section is saved by its own function, which skips a character whose section is absent rather than clearing it. Pasting a string that carries gear and no verdicts must not delete a clear-out list the player still wanted.
+
+Until 1.8.0 the site handed back two strings from two pages: a `wbc1!` cleanup list and a `wbg1!` equip string, and a player doing half the trip ended up with a set and no cleanup list and nothing saying so. One button, one paste now. The addon's box already read either prefix, and the old client reads `items` exactly as before and never learns the rest exists.
 
 Envelope identical to `wb1!` reversed: canonical JSON (no whitespace, keys sorted), raw deflate (no zlib header), base64url no padding, prefix `wbc1!`.
 
@@ -115,9 +118,32 @@ Payload:
 - `items[].k` verdict: `sell`, `de`, `del`
 - `items[].id` display and sanity check
 - `items[].s` identity key, verbatim item string as addon sent it
-- `items[].r` why: `gap` far below equipped, `unusable` wrong armor class
-- `items[].g` item levels below equipped it would replace, only when `r` is `gap`
+- `items[].r` why: `gap` far below equipped, `unusable` wrong armor class, `dupe` already wearing this exact item (every copy in the bag is surplus), `dominated` another item in the same bags beats it on item level and on every stat at once. An unknown value displays as no reason at all, never rejected, so the site may add one without an addon release.
+- `items[].g` item levels below equipped it would replace, only when `r` is `gap`. Not the same field as the gear set's `g` below.
 - `items[].ilvl` own level, optional
+
+**`gear`: the setups, since 1.8.0.** Nested, because `items` at character level has meant the clear-out list since 1.4.0 and one word must not mean two things:
+
+```json
+{"guid":"Player-1-TEST","name":"Vocnar",
+ "items":[ ...the clear-out list... ],
+ "gear":{
+   "spec":103,"set":"Feral","items":[ ...the Feral setup... ],
+   "sets":[
+     {"spec":103,"set":"Feral","items":[ ... ]},
+     {"spec":105,"set":"Restoration","items":[ ... ]}
+   ]}}
+```
+
+One entry per spec the site solved; switching spec in game switches which set the Import tab offers. Inside, the shape is a `wbg1!` character entry verbatim, read by the same functions on both sides. A `gear` entry names real inventory slots (1-17 minus 4, uncollapsed, so `12` means finger 2: the one deliberate asymmetry with outbound `gear[]`, where the site solves exactly which twin a ring fills). Only slots that change ride the wire; everything already worn joins the Equipment Manager set for free at save time. Each item carries the site's estimated gain in tenths of a percent (`21` prints as `+2.1% est.`, display only, added 2026-09-07). The set is saved under the spec's own name with the spec's icon since 1.11.0.
+
+**`builds`: which build for which night, since 1.8.0.** Three numbers, not three talent strings (the addon already holds every loadout's name and import string; what it does not know is which one the player calls their raid build):
+
+```json
+"builds":[{"spec":103,"raid":7,"mplus":8,"delve":9},{"spec":105,"raid":11}]
+```
+
+`raid` / `mplus` / `delve` are the config ids of the saved talent build, as `talents.specs[].loadouts[].id` sent them out. Absent means unassigned. An unknown key is ignored, not rejected.
 
 Matching is by item string and nothing else. Wire carries no bag coordinates deliberately. Bag position captured at export time is stale by time string comes back. `C_Container.UseContainerItem` on slot that moved sells whatever is there now. Only way to be sure is to never carry coordinate.
 
@@ -129,7 +155,24 @@ String from another account matches nothing, panel says so. Guid simply does not
 
 Reader caps: input wire 40 KB, decoded 512 KB, JSON nesting depth 16. `Import.JSONDecode` is hand-rolled strict, accepts exactly grammar `Bundle.JSON` emits, rejects trailing garbage, does not use `loadstring` (tools validate build fails if present).
 
-Vectors: `wbc1-min.json` / `wbc1-min.wbc1` golden, byte-identical to what `cleanup.ts` emits.
+Vectors: `wbc1-min.json` / `wbc1-min.wbc1` golden, byte-identical to what `cleanup.ts` emits. `wbg1-min` covers the equip-only wire.
+
+## Equip direction wbg1!, 1.6.0
+
+The gear set best-in-bags picked for a character, before 1.8.0 folded it into `wbc1!`. The site stopped emitting it in 1.8.0; the addon still reads it, so a string from a clipboard, a note, or a guild-chat scrollback from last week keeps working. Same envelope as everything else, its own prefix, versioning independently.
+
+Payload is one set per character, exactly the shape now nested under `wbc1!`'s `gear` section above: `spec`, `set`, `items[]` with `slot` (real inventory slot, 1-17 minus 4, uncollapsed), `s` (the identity key, verbatim item string), `id`, `w` (where the site last saw it; powers the "in your bank" line when the item is not in the carried bags), and `g` (gain in tenths of a percent, display only).
+
+## Additions since 1.8.0
+
+All additive on `wb1!`. Absent means older than the field, never empty.
+
+- **Pages.** The 20-character cap is per bundle, not per warband. `/warband copy` is the newest twenty, `/warband copy 2` the twenty before those. `bundle.droppedOverCap` is how many characters are not in this bundle (absent, not zero, when it holds the whole warband). `bundle.page` / `bundle.pages` name the twenty and the count. The site upserts by `char_key` and never deletes a row a bundle omits, so pages accumulate into one roster.
+- **Warbank tabs.** The root `warbandBank.seenAt` is the walk past the banker, not the age of the contents. The client streams tab data one tab at a time, so 1.8.0 merges tabs by `bagID` and adds `tabs[].seenAt` (when that tab was read), `tabsOwned` (how many the account bought; absent when the client would not say), and `partial` (`true` when an owned tab was never read; absent, never `false`). The vault's age is its oldest tab.
+- **Stamp split.** `seenAt.reagentBank` split from `seenAt.bank` in 1.8.0: either container loading used to mark both fresh. `seenAt.professionCooldown` covers the trade-skill cooldown scan.
+- **Profession cooldowns.** `professionCooldowns[]` is one row per recipe the client has told us has a cooldown. `readyTime` is absolute unix seconds like every other stamp, never a remaining count. A `readyTime` in the past means READY, which is the state worth reporting. `charges` / `maxCharges` ride charge-based cooldowns (the alchemy transmutes); `charges > 0` means usable now even while `readyTime` is still in the future. The list merges per `skillLineID`, not replaced, because the client answers for whichever profession window is open.
+- **Rested experience.** `xp`, `restXP`, `xpMax` added in 1.12.0 as one field in three parts. `restXP` alone is a fraction wearing an absolute number (experience per level is not constant), so `xpMax` (`UnitXPMax`) is the denominator: `restXP / xpMax` is rested in levels, capped at 1.5 by the game. `restXP` is nil off the client whenever the character is not rested, so with `xpMax` present an absent `restXP` is a real zero, the one place absent is empty.
+- **Two-handed weapons.** Owned gear flags two-handers so the site warns when a suggested weapon would empty the off hand.
 
 ## Implementation gotchas
 

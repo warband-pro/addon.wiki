@@ -3,13 +3,13 @@
 ## Where To Get It
 
 - GitHub: [Releases](https://github.com/warband-pro/addon/releases) - zip `WarbandPro-v1.x.x.zip`. The only one live right now.
-- CurseForge: [warband-pro-companion](https://www.curseforge.com/wow/addons/warband-pro-companion) - uploaded, page 404s until moderation clears. Then: search Warband.pro Companion in CurseForge app, WowUp, Ajour, instawow
+- CurseForge: [warband-pro-companion](https://www.curseforge.com/wow/addons/warband-pro-companion) - uploaded, page 404s until moderation clears. Then: search Warband.pro in CurseForge app, WowUp, Ajour, instawow
 - Wago: [warband-pro-companion](https://addons.wago.io/addons/warband-pro-companion) - project exists, first upload lands with the next release
 - WoWInterface: no project yet
 
 ## CurseForge (Release)
 
-Search `Warband.pro Companion`. Project ID 1660174.
+Search `Warband.pro`. Project ID 1660174.
 
 Managers: CurseForge App, WowUp, Ajour, instawow.
 
@@ -42,9 +42,9 @@ mv WarbandPro _retail_/Interface/AddOns/
 
 ## Verification
 
-- Addon list shows `Warband.pro Companion`
+- Addon list shows `Warband.pro`
 - `/warband status` prints length, counts, and last seen
-- No minimap button. Use Compartment click or `/warband`
+- Minimap button on the ring (right click -> Options) or the compartment entry if you turned it off
 
 ## Updates
 

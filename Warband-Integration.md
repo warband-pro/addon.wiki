@@ -10,10 +10,10 @@ Not once a month. Four to ten times per night, ambient.
 
 1. Log out -> glance at second monitor -> `$ sync` -> API 1 minute fresh
 2. Loot Spark / open Vault 3/8 to 4/8 / Warband bank 200 Crests / AH mail 20 Phials -> addon snaps in 0.5s, scope-only so bag move does not rewalk bank, no extra step
-3. Tap to export/import -> game on primary monitor, web on second, press `i` or click Import. If clipboard holds `wb1!` from 10 seconds ago (you just did `/warband` `Ctrl+C`) -> auto-grab via `navigator.clipboard.readText()` inside click -> preview instantly, zero `Ctrl+V`. Otherwise text area is focused.
-4. Preview -> confirm -> D1 upserts per character. Missing characters stay stale.
-5. Tonight Plan updates using fresh consumables and vault rows. Gear view shows owned upgrades and cleanup list.
-6. Cleanup -> `/gear` audits owned gear, emits `wbc1!`, you paste into `/warband junk`, addon resolves live bags and offers Sell and Disenchant.
+3. Tap to import -> game on primary monitor, web on second, press `i` or click Import. If clipboard holds `wb1!` from 10 seconds ago (you just did `/warband` `Ctrl+C`) -> auto-grab via `navigator.clipboard.readText()` inside click -> the paste submits itself, zero `Ctrl+V`. Otherwise the text area is focused and the paste you drop in submits itself too. Preview is a sentence, receipt reports what moved.
+4. D1 upserts per character, missing characters stay stale, and a warband larger than one bundle names the remedy: "run `/warband copy 2` in game and paste that too". Pages accumulate, upsert never deletes.
+5. Tonight Plan updates using fresh consumables and vault rows. Gear view shows owned upgrades and cleanup list; best-in-bags is its third view, ranked by your spec's stats.
+6. The answer comes back -> one `wbc1!` string carries the clear-out list, the gear setups, and the talent build assignments. You paste it into the Import tab, the addon resolves live bags and offers Sell and Disenchant, draws each setup slot by slot, and equips under your click into an Equipment Manager set named for the spec. `/warband equip` without the window.
 
 Saturday push: play Monday to Saturday, paste once before +12, all 6 current.
 
@@ -25,7 +25,8 @@ After `wb1!` hits D1, `lib/addon-cache.ts` provides only D1 reader and `deriveFa
 - `/characters`: gold, free bag slots, free bank slots as sortable columns, each dotted from its own `seenAt`, level raises row data-level
 - Camp inspector: warband gold with count it covers, warbank credit line "1h ago (by Vocnar)", account-wide currencies near cap
 - Item search: per-item lists via `/api/addon/search`, rendered as filter on roster
-- Gear: owned gear flat list plus cleanup verdicts, reads `n` name because app has no id to name lookup, reads `cls` `sub` because addon does not filter by wearability, reads slot to decide if subclass question is answerable
+- Gear: owned gear flat list plus cleanup verdicts, reads `n` name because app has no id to name lookup, reads `cls` `sub` because addon does not filter by wearability, reads slot to decide if subclass question is answerable. Owned gear carries its stat values so the site can rank it for best-in-bags; a suggested two-hander warns when it would empty the off hand.
+- Talent builds: named saved loadouts per spec go out on the wire; the player assigns raid / mythic+ / delve per spec on the site and only the config ids cross back, resolved against the addon's own capture.
 
 Facts never judge freshness. Consumer does. Tonight Plan discards vault before weekly reset. Roster still shows it dotted stale. Both correct for surface.
 
@@ -52,9 +53,11 @@ After import, rail dispatches `wb:import` and surfaces re-fetch. Block line stam
 
 Warbank prune: `/warband clear` or `/warband optimize` keeps tabs and gold, drops `seenByGuid` and `seenByName` so UI never names a GUID that no longer has snapshot. Web keeps vault row under `warband_bank_cache`, attribution moves to next seer.
 
-### Cleanup
+### The answer comes back
 
-Second view on `/gear`. Computes verdicts in browser over data already on page, so threshold change recomputes with no round trip. No migration, preferences live in localStorage beside filter state.
+One `wbc1!` string from the site, pasted into the Import tab. It carries the clear-out list, the gear setups best-in-bags picked, and the talent build assignments.
+
+Computes verdicts in browser over data already on the page, so threshold change recomputes with no round trip. No migration, preferences live in localStorage beside filter state.
 
 Emits canonical JSON so fixture is golden vector. `wbc1!` is one entry per distinct item string, duplicates collapsed, because two items with same string are same item in every respect game exposes including uniqueID.
 

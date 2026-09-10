@@ -13,7 +13,7 @@ From `src/lib/warband-import.ts` same numbers both sides. If thresholds move, mo
 
 `character_addon_cache.fetched_at_ms` is "when user last pasted". Section dot is "how current is this section".
 
-`seenAt.{lastSeen,bag,bank,warbank,currency,instance,vault,mail,auctions,profession,gear,talents}` Unix seconds WoW `time()` and `GetServerTime()`. Web converts to milliseconds exactly once in `deriveFacts()`. Every consumer downstream holds ms and uses `freshnessMs()`. Mistake reading seconds as milliseconds lands in 1970 all stale. Milliseconds as seconds lands in year 56000 all fresh forever. Tests assert both.
+`seenAt.{lastSeen,bag,bank,reagentBank,warbank,currency,instance,vault,mail,auctions,profession,professionCooldown,gear,talents}` Unix seconds WoW `time()` and `GetServerTime()`. Web converts to milliseconds exactly once in `deriveFacts()`. Every consumer downstream holds ms and uses `freshnessMs()`. Mistake reading seconds as milliseconds lands in 1970 all stale. Milliseconds as seconds lands in year 56000 all fresh forever. Tests assert both.
 
 Consumers share one map `freshnessVar()`. Rail receipt and roster columns agree what fresh looks like. Never is muted not warning because unknown is quiet. Painting it red would say wrong about bank nobody opened.
 
@@ -36,6 +36,7 @@ Consumers share one map `freshnessVar()`. Rail receipt and roster columns agree 
 - Gear never sent -> `gearCount:null` not 0. Gear empty but key present never occurs, addon omits key when none.
 - Talents never seen -> absent, not empty array. Addon encoder emits empty table as `[]`, `normalizeTalents` treats non-object as absent.
 - Vault rows null -> bundle older than field, never `[]`. Row with no threshold dropped.
+- Rested experience -> `restXP` absent with `xpMax` present is a real zero, not unknown. The one exception: off the client `restXP` is nil whenever the character is not rested, so once the denominator exists the fraction is computable and empty means empty.
 
 Data never deletes, stale lowers confidence.
 
@@ -43,6 +44,8 @@ Data never deletes, stale lowers confidence.
 
 - Warbank seen 1 hour ago by Vocnar still present even if you exported from Voctara who did not open bank -> shared account-wide tabs.
 - Dots "Warbank 1h (by Vocnar)" credit line.
+- The root stamp is the walk past the banker, not the age of the contents: the client streams tab data one tab at a time, so a walk that delivered one tab of five stamps the whole vault just-checked unless each tab carries its own `seenAt`. The vault's age is its oldest tab, and the site says "3 of 5 tabs read" rather than one number.
+- `partial` is true when an owned tab was never read; `tabsOwned` absent means the client would not say how many tabs the account bought, and then the site makes no completeness claim at all rather than guessing.
 - Tabs account-wide `warband_bank_cache` one row per user, character `seenAt.warbank` per character for who last stood at banker.
 
 ## Freshness line why sink matters

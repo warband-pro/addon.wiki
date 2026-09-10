@@ -11,11 +11,21 @@
 
 1. Click Import or press `i`. Must be user gesture for `navigator.clipboard.readText()`.
 2. If clipboard is `wb1!` length >10 -> auto-fill preview. Zero paste needed.
-3. Otherwise text area focused "Paste wb1! here Ctrl+V" -> debounce 150ms -> preview.
-4. Preview sentence (rail cannot hold 8 columns): "6 characters, 1 over 3 days, Enter to import" plus rows with dots, hover per-section.
-5. Enter confirms -> `POST /api/addon/import` `{ bundle:"wb1!..." }` -> D1 `character_addon_cache` and `warband_bank_cache` upsert per `user_id` + `char_key`.
-6. Receipt: one line per character dot plus gold printed in waves like `$` output, held 6 seconds, decayed in 4 steps, removed. Block returns to original height.
-7. Nothing reloads. Only that line is stamped. Reload would discard receipt (what overlay version did).
+3. Otherwise text area focused "Paste wb1! here Ctrl+V".
+4. **A paste is the whole gesture, since 2026-08-31.** The paste submits itself; Enter still works for a corrected string. The preview is a sentence, not a table: "6 characters, 1 over 3 days". A warband larger than one bundle names the remedy: "21 more characters not in that paste · run `/warband copy 2` in game and paste that too".
+5. `POST /api/addon/import` `{ bundle:"wb1!..." }` -> D1 `character_addon_cache` and `warband_bank_cache` upsert per `user_id` + `char_key`. Pages accumulate: the 20-character cap is per bundle, and the import path upserts by `char_key` and never deletes a row a bundle omits.
+6. Receipt: one line per character, printed in waves like `$` output, held 6 seconds, decayed in 4 steps, removed. **Since 2026-09-01 it reports progress, not arrival**: `raid vault slot 1 · level 79 -> 80`, at most two clauses, ranked so a vault slot outranks a gold delta. Gold is the fallback when nothing moved.
+7. Nothing reloads. Only the block's own freshness line is stamped. Reload would discard the receipt (what the overlay version did).
+
+## The Answer Goes Back
+
+One `wbc1!` string, three sections per character. The site answers the question the import raised, and the addon acts on it in game under the player's click.
+
+- **Clear-out list** (`items`). `/gear` audits owned gear and emits the verdicts: `sell`, `de`, `del` with reasons `gap`, `unusable`, `dupe` (already wearing this exact item, every bag copy is surplus), `dominated` (another item in the same bags beats it on item level and every stat at once). The addon resolves verdicts against live bags by item string and offers Sell and Disenchant. Verdicts compute in the browser over data already on the page, so a threshold change recomputes with no round trip.
+- **Gear setups** (`gear`). Best-in-bags is `/gear`'s third view: owned gear ranked by your spec's stats, one setup per spec solved. The set rides home in the same string, one entry per spec, and the addon's Import tab draws it slot by slot with where each piece is right now (`worn` / `in bags` / `in your bank`) and each piece's estimated gain. One `[Equip N & save set]` equips what is ready and saves an Equipment Manager set under the spec's own name. The site stopped emitting the standalone `wbg1!` equip string in 1.8.0; the addon still reads it so an old paste keeps working.
+- **Talent builds** (`builds`). Named saved loadouts per spec go out on `wb1!`; the player assigns raid / mythic+ / delve per spec on the site, and only the three config ids cross back. The addon resolves them against its own capture.
+
+Wire details for all three live in [[Contract]] under the return direction. `src/lib/cleanup.ts` holds verdicts pure and `encodeCleanupString()` canonical, so the `wbc1-min` vector is byte-identical to what the site emits.
 
 ## Validation
 
@@ -90,9 +100,19 @@ Filter composes with other predicates on `/characters`. `held` is SortKey exclud
 
 ## Cleanup Return
 
-Second view on `/gear`. `src/lib/cleanup.ts` `cleanupAudit()` pure, `encodeCleanupString()` canonical JSON, raw deflate, base64url, `wbc1!`. No migration, preferences in localStorage.
+Covered in The Answer Goes Back above. Site sends one entry per distinct item string, duplicates collapsed. Addon matches on `s` only, walks live bags at display time, never carries coordinates. `wbc1!` 40 KB input cap, 512 KB decoded, JSON depth 16.
 
-Site sends one entry per distinct item string, duplicates collapsed. Addon matches on `s` only, walks live bags at display time, never carries coordinates. `wbc1!` 40 KB input cap, 512 KB decoded, JSON depth 16.
+### Warbank
+
+The root `warbandBank.seenAt` answers "when did somebody last stand at the banker", not how fresh the tabs are. The client streams tab data one tab at a time, so the first walk after a banker opens can deliver one tab of five. `vaultCoverage()` in `warband-import.ts` projects three additive fields: `tabs[].seenAt` (when that tab was read), `tabsOwned` (how many the account bought; absent means the client would not say), and `partial` (true when an owned tab was never read). The vault's age is its oldest tab. The camp band and the import receipt say "3 of 5 tabs read", and `/data`'s item search qualifies a miss with it: "no phials anywhere in the warband" about a vault whose tabs were never opened is the same class of lie as reporting an empty warband when name lookup is down.
+
+### Rested
+
+Since addon 1.12.0 the wire carries `xp`, `restXP`, and `xpMax` as one field in three parts. `restXP` is a fraction wearing an absolute number (experience per level is not constant), so `xpMax` is the denominator and `restXP / xpMax` is rested in levels. `restXP` is nil off the client whenever the character is not rested, so with `xpMax` present an absent `restXP` is a real zero: the one place in this projection where absent is empty.
+
+### Talents and Professions Merge
+
+An import upserts by `char_key`; merging two observations of the same section follows the data, not the bundle. Talents merge by newest observation, professions by max. The site no longer claims equipped gear carries what the wire sends. The claim was retracted because `gear[]` is the source, not Blizzard's equipment document.
 
 ## Announce
 

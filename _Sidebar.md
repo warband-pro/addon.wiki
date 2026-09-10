@@ -1,4 +1,4 @@
-### Warband.pro Companion
+### Warband.pro
 
 [[Home]]
 

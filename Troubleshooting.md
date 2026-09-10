@@ -2,8 +2,8 @@
 
 ## Addon list missing
 
-- Folder `_retail_/Interface/AddOns/WarbandPro/` has `WarbandPro.toc` with 14 files. Interface 120100 Retail Midnight.
-- Keep folder `WarbandPro` for SavedVariables `WarbandProDB` orphan-free. TOC Title wins display.
+- Folder `_retail_/Interface/AddOns/WarbandPro/` has `WarbandPro.toc` with 17 files. Interface 120100 Retail Midnight.
+- Keep folder `WarbandPro` for SavedVariables `WarbandProDB` orphan-free. TOC Title wins display: the addon list shows `Warband.pro`.
 
 ## /warband does nothing
 
@@ -31,9 +31,11 @@ Cause: another addon registered LibDeflate through LibStub before ours loaded, s
 
 Project 1660174 uploaded successfully, page stays 404 until moderation clears after first upload. Use [GitHub Releases](https://github.com/warband-pro/addon/releases) meanwhile.
 
-## No minimap button
+## Minimap button
 
-Intentional bloat avoidance. Blizzard stated place is Compartment top-right minimap. Saves compatibility. Click there or `/warband` or keybind.
+Exists since 1.5.0, on by default. Click for the export string, right click for the Options tab, drag to move it round the ring. Off in the Options tab or `/warband minimap off`; the addon compartment entry stays as the way back in.
+
+If it is missing: `/warband minimap on`, or the option got turned off. If it will not move, drag from the ring border, not the face.
 
 ## Warbank never refreshes
 
