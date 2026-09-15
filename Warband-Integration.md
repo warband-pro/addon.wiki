@@ -23,6 +23,7 @@ After `wb1!` hits D1, `lib/addon-cache.ts` provides only D1 reader and `deriveFa
 
 - Tonight Plan: vault progress behind last reset gate, now with rows that name which slot grows and audit versus API, key in bag, phial count on raid line, level when ahead of API
 - `/characters`: gold, free bag slots, free bank slots as sortable columns, each dotted from its own `seenAt`, level raises row data-level
+- Character page bags section: mail row beside gold and bank. Items waiting, gold pending, soonest expiry, warn under 72 hours. A mailbox never opened reads "not opened yet", not empty. The wire carried mail since the first version; the character page is the first surface to read it.
 - Camp inspector: warband gold with count it covers, warbank credit line "1h ago (by Vocnar)", account-wide currencies near cap
 - Item search: per-item lists via `/api/addon/search`, rendered as filter on roster
 - Gear: owned gear flat list plus cleanup verdicts, reads `n` name because app has no id to name lookup, reads `cls` `sub` because addon does not filter by wearability, reads slot to decide if subclass question is answerable. Owned gear carries its stat values so the site can rank it for best-in-bags; a suggested two-hander warns when it would empty the off hand.
