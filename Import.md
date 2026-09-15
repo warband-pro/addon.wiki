@@ -104,7 +104,7 @@ Covered in The Answer Goes Back above. Site sends one entry per distinct item st
 
 ### Warbank
 
-The root `warbandBank.seenAt` answers "when did somebody last stand at the banker", not how fresh the tabs are. The client streams tab data one tab at a time, so the first walk after a banker opens can deliver one tab of five. `vaultCoverage()` in `warband-import.ts` projects three additive fields: `tabs[].seenAt` (when that tab was read), `tabsOwned` (how many the account bought; absent means the client would not say), and `partial` (true when an owned tab was never read). The vault's age is its oldest tab. The camp band and the import receipt say "3 of 5 tabs read", and `/data`'s item search qualifies a miss with it: "no phials anywhere in the warband" about a vault whose tabs were never opened is the same class of lie as reporting an empty warband when name lookup is down.
+The root `warbandBank.seenAt` answers "when did somebody last stand at the banker", not how fresh the tabs are. The client streams tab data one tab at a time, so the first walk after a banker opens can deliver one tab of five. `vaultCoverage()` in `warband-import.ts` projects three additive fields: `tabs[].seenAt` (when that tab was read), `tabsOwned` (how many the account bought; absent means the client would not say), and `partial` (true when an owned tab was never read). The vault's age is its oldest tab. The import receipt says "3 of 5 tabs read", and `/data`'s item search qualifies a miss with it: "no phials anywhere in the warband" about a vault whose tabs were never opened is the same class of lie as reporting an empty warband when name lookup is down.
 
 ### Rested
 
