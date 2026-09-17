@@ -19,11 +19,12 @@
 
 ## The Answer Goes Back
 
-One `wbc1!` string, three sections per character. The site answers the question the import raised, and the addon acts on it in game under the player's click.
+One `wbc1!` string, three sections per character, four since 1.15.0. The site answers the question the import raised, and the addon acts on it in game under the player's click.
 
 - **Clear-out list** (`items`). `/gear` audits owned gear and emits the verdicts: `sell`, `de`, `del` with reasons `gap`, `unusable`, `dupe` (already wearing this exact item, every bag copy is surplus), `dominated` (another item in the same bags beats it on item level and every stat at once). The addon resolves verdicts against live bags by item string and offers Sell and Disenchant. Verdicts compute in the browser over data already on the page, so a threshold change recomputes with no round trip.
 - **Gear setups** (`gear`). Best-in-bags is `/gear`'s third view: owned gear ranked by your spec's stats, one setup per spec solved. The set rides home in the same string, one entry per spec, and the addon's Import tab draws it slot by slot with where each piece is right now (`worn` / `in bags` / `in your bank`) and each piece's estimated gain. One `[Equip N & save set]` equips what is ready and saves an Equipment Manager set under the spec's own name. The site stopped emitting the standalone `wbg1!` equip string in 1.8.0; the addon still reads it so an old paste keeps working.
 - **Talent builds** (`builds`). Named saved loadouts per spec go out on `wb1!`; the player assigns raid / mythic+ / delve per spec on the site, and only the three config ids cross back. The addon resolves them against its own capture.
+- **Shopping list** (`shop`). Since 1.15.0: gems and enchants the player still has to buy, with quantity and which slots want each one. The gear panel appends the list under the set it is for; one click while the auction house is open browses for the item by name. Display only: nothing the addon owns yet, nothing it can act on.
 
 Wire details for all three live in [[Contract]] under the return direction. `src/lib/cleanup.ts` holds verdicts pure and `encodeCleanupString()` canonical, so the `wbc1-min` vector is byte-identical to what the site emits.
 
