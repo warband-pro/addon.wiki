@@ -79,6 +79,10 @@ Correction 2026-08-23: no bag/bank/warbank gear reached wire between 1.1.0 and 1
 
 `b` absent on 1.3.0 bundle means not bound, BoE case worth money. Guard dates bundle by `cls`, sent unconditionally on every bag entry by 1.3.0, so presence proves dialect in which missing `b` is statement.
 
+### Held Key
+
+`heldKeyLine(facts, lastResetMs)` prints the key the character is holding as a row draws it: `key +7 Dawnbreaker`, or `key +7` when the addon read a level but no dungeon name. It returns null three ways, deliberately the same answer on screen: no keystone in the bundle, no instance stamp behind it, or a stamp from before the last weekly reset. An absent `keystone` on the wire is a fact, not a gap: the addon answers the owned keystone, and the weekly reset hands every character a new one, so last week's +7 is a claim about a key that no longer exists. The two stamps behind "no key" (never scanned versus looked and found nothing) must both stay null, never drawn as a key.
+
 ## Item Search
 
 Where is my stuff is feature per-item lists exist for, and reason `MAX_DECODED_BYTES` is 1 MB.

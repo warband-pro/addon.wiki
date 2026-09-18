@@ -34,7 +34,7 @@ Added 1.9.0. The grid: every character across the top, everything the addon know
 
 Characters are columns and tracked things are rows, because the question is which of them still has this, and that reads across. Absent draws an empty cell, never a zero: a blank column means nobody looked, not nothing there. A row nobody has a value for is not drawn. Every number went through `ns.safe` on the way into the DB, so the grid cannot throw in the middle of a raid.
 
-Click a group's label and its rows fold away, header stays with the count it is holding. Currency rows are this season's, at cap is red; an option shows every currency instead. Cooldown rows treat an expired stamp as the useful state: a `readyTime` in the past means ready.
+Click a group's label and its rows fold away, header stays with the count it is holding. Group headers draw in gold, so they read as structure rather than as data or something switched off. Numbers sit right-justified in their cells, labels stay left, so a column of golds or lockout counts reads straight down. Currency rows are this season's, at cap is red; an option shows every currency instead. Cooldown rows treat an expired stamp as the useful state: a `readyTime` in the past means ready.
 
 `/warband` opens the window at 680x520, eight columns. It drags from a corner grip, size and position remembered.
 
