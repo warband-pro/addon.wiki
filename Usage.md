@@ -42,15 +42,17 @@ Click a group's label and its rows fold away, header stays with the count it is 
 
 Added 1.5.0, on by default. Click for the export string, right click for the Options tab, drag to move it round the ring. The face is the void crystal, the same texture the window wears as its portrait. Toggle in Options tab or `/warband minimap off`. The compartment entry stays as well, for the player who turned this button off.
 
-Hover is the read: vault rows, keystone, lockouts, capped currencies across the warband.
+Hover is the read: the full warband grid since 1.18.0, the same content the Roster tab draws, in the style of the SavedInstances hover. The hover reads; the tab acts.
 
 ### Export Tab
 
 - Header: freshness line "6 characters, freshest 12m ago, warband bank 1h ago (by Vocnar)" so you know before copying
+- **The slice row** (1.19.0): `[ Whole warband ] [ This character ]`, and on the right the pager. The slice used to live behind `/warband copy current`, a command a player mid-dungeon does not type, so it is one click now. The button for the scope you are already on is disabled. The choice does not survive a close: the tab reopens on the whole warband, so a smaller export cannot leak into the next window.
+- **The pager** (1.19.0), when the warband is larger than one bundle holds: `page 1 of 3  [ < ] [ > ]`, replacing the header line "page 1 of 3 — /warband copy 2 for the next 20". The arrows belong to the warband scope only; one character never pages. Both slash commands still work and are unchanged.
 - Character rows with traffic-light dots, then string in ScrollFrame plus multiline EditBox inside inset well:
   - `SetMaxLetters(0)`, `HighlightText` plus focus on 0-second timer after show, so `Ctrl+C` works with no drag, `[ Select all ]` recovers if you clicked elsewhere
   - `OnTextChanged` reverts typing, this box is copy from, broken paste must never reach site
-- Footer: wire name, bytes on wire from bytes of JSON, warning past soft bytes pointing at `/warband copy current`
+- Footer: wire name, bytes on wire from bytes of JSON, and past `ns.SOFT_BYTES` the word "large" plus a `[ Just this character ]` button beside `[ Select all ]` (1.19.0). It is the same offer as the slice row's second button, and a second door onto it at the moment the warning lands. Hidden in the smaller scope, where the cap is not in play.
 
 ### Import Tab
 

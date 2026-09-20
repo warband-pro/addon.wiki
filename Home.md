@@ -30,7 +30,7 @@ Store links above are the goal, not the current state. Use Releases until CurseF
 - Warband.pro: hotkey `i` or click `[ Sync / Import ]` -> paste submits itself -> receipt names what moved
 - `/warband junk` opens Import tab, paste the `wbc1!` string back, sell or disenchant, equip a set with one click, `/warband equip` without the window
 
-Single-character: `/warband copy current`
+Single-character: `[ This character ]` button on the Export tab (1.19.0), or `/warband copy current`
 Debug: `/warband status`, `/warband clear <name>`
 
 ## What it captures
