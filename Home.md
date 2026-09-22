@@ -47,7 +47,7 @@ You play normally. Addon snapshots on bag, bank, currency, vault events, throttl
 
 Import decodes in browser, submits itself on paste, confirms to D1, then reads back as facts:
 
-- Vault progress behind weekly reset gate, now with rows that name threshold and difficulty, key in bag, phial count on raid line in Tonight Plan
+- Vault progress behind weekly reset gate, now with rows that name threshold and difficulty, the generated offer since 1.22.0, key in bag, phial count on raid line in Tonight Plan
 - Gold, free bag and bank slots as sortable columns on `/characters`
 - Warband gold total and bank credit line in camp inspector
 - Account-wide currencies near cap warnings

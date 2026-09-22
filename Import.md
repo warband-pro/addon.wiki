@@ -69,6 +69,10 @@ Facts carry no policy. Whether nine day old vault may be shown is consumer decis
 
 Since addon 1.2.0, `weeklyVault` buckets carry optional `rows[]`. Each row is `{t}` threshold, `{p}` progress, `{l}` level raw, `{d}` difficulty name for raid only. Absent from every bundle before 1.2.0, so decoder treats null as older than field, never empty array. Row with no threshold dropped. Consumer must not resolve `l` itself, and must not compare `l` across buckets. Missing `d` is client declining, not unknown. This lets Tonight Plan say "one more heroic boss raises slot you already have" without hardcoded `[2,4,6]`.
 
+### Generated Vault Choices
+
+Since addon 1.22.0, characters also carry `vaultChoices[]` and `vaultClaimedAt` (types `AddonVaultChoice` in `warband-import.ts`). This is the actual generated offer after the player opened the Great Vault post-reset, one entry per offer (at most nine), shaped like a gear entry plus `b` naming the offering bucket. `vaultChoices` present with `vaultClaimedAt` absent means generated and unclaimed: the recommender's input. Offers absent with `vaultClaimedAt` set means claimed; both absent means never opened this week. Like every weekly field, gate it on the reset. Since app #313 the character page ranks these choices and names the pick; the example `r` on vault rows is for planning only and must not be ranked.
+
 ### Gear
 
 Since addon 1.1.0, `gear[]` flat array per character, each entry `{slot, where, id, ilvl, s, n, q, b, cls, sub}`. Last five added 1.3.0, bag/bank/warbank only, optional. `n` is name because app has no item-id-to-name lookup. `cls` `sub` let site judge wearability because addon sends everything equip location allows. Sub is raw subclass, slot says whether it is armor weight. Cloak reports 1 but is not cloth.
