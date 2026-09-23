@@ -24,7 +24,7 @@ Flow: `/warband` -> auto-focused and highlighted -> `Ctrl+C`. `Esc` closes.
 
 One frame, `WarbandProFrame`, four tabs under a title band: Roster, Export, Import, Options. `/warband` and the compartment open Export, `/warband roster` opens Roster, `/warband junk` opens Import, `/warband options` opens Options. Esc closes via `UISpecialFrames`, window drags, clamps to screen.
 
-Since 1.23.0 the window wears a flat Plumber-style look: near-black warm-brown ground, thin bronze hairlines, a 30px title band with the tab row under it, text-only tabs (white active with an underline bar, gold idle), plaque section headers, a gold divider under the header, flat buttons and checkboxes that light under the mouse. All drawn from Blizzard textures, font objects, and this addon's own `Theme.lua` builders — no Plumber art or code ships. The templates still drive behavior (`ButtonFrameTemplate` for chrome, `PanelTabButtonTemplate`, `InputBoxTemplate`, `UIPanelScrollFrameTemplate`); `Theme.lua` hides their box art and draws flat over it, so a Blizzard rename costs the paint and never the widget. Inherits UI scale and font scale.
+Since 1.23.0 the window wears a flat Plumber-style look: near-black warm-brown ground, thin bronze hairlines, a 30px title band with the tab row under it, text-only tabs (white active with an underline bar, gold idle), plaque section headers, a gold divider under the header, flat buttons and checkboxes that light under the mouse. All drawn from Blizzard textures, font objects, and this addon's own `Theme.lua` builders. No Plumber art or code ships. The templates still drive behavior (`ButtonFrameTemplate` for chrome, `PanelTabButtonTemplate`, `InputBoxTemplate`, `UIPanelScrollFrameTemplate`); `Theme.lua` hides their box art and draws flat over it, so a Blizzard rename costs the paint and never the widget. Inherits UI scale and font scale.
 
 No Ace, no LibStub registration. Minimap button since 1.5.0, hand-built with no library. Mixin calls guarded.
 
@@ -85,7 +85,7 @@ Greys found here, not sent. Website copy is as old as last paste, vendor trash o
 
 ### Options Tab
 
-A setting is one click since 1.24.0: the row and its box are two targets for the same toggle. Three panes under section headings parted by hairlines — Data / Automation / Display nav on the left, checkbox rows in the middle, the hovered or last-clicked option's name and description on the right. Same controls over the same `WarbandProDB.opts` the slash commands write:
+A setting is one click since 1.24.0: the row and its box are two targets for the same toggle. Three panes under section headings, parted by hairlines: Data / Automation / Display nav on the left, checkbox rows in the middle, the hovered or last-clicked option's name and description on the right. Same controls over the same `WarbandProDB.opts` the slash commands write:
 
 - Capture gear (`includeGear`), rescans immediately when turned on
 - Include item links (`includeLinks`), debug toggle previously only in SavedVariables
