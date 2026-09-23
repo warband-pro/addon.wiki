@@ -2,7 +2,7 @@
 
 ## Addon list missing
 
-- Folder `_retail_/Interface/AddOns/WarbandPro/` has `WarbandPro.toc` with 17 files. Interface 120100 Retail Midnight.
+- Folder `_retail_/Interface/AddOns/WarbandPro/` has `WarbandPro.toc` with 18 files. Interface 120100 Retail Midnight.
 - Keep folder `WarbandPro` for SavedVariables `WarbandProDB` orphan-free. TOC Title wins display: the addon list shows `Warband.pro`.
 
 ## /warband does nothing

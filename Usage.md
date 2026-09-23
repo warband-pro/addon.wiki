@@ -22,9 +22,9 @@ Flow: `/warband` -> auto-focused and highlighted -> `Ctrl+C`. `Esc` closes.
 
 ## UI
 
-One frame, `WarbandProFrame`, with Blizzard tabs: Roster, Export, Import, Options. `/warband` and the compartment open Export, `/warband roster` opens Roster, `/warband junk` opens Import, `/warband options` opens Options. Esc closes via `UISpecialFrames`, window drags, clamps to screen.
+One frame, `WarbandProFrame`, four tabs under a title band: Roster, Export, Import, Options. `/warband` and the compartment open Export, `/warband roster` opens Roster, `/warband junk` opens Import, `/warband options` opens Options. Esc closes via `UISpecialFrames`, window drags, clamps to screen.
 
-Built from Blizzard templates: `ButtonFrameTemplate` for chrome, `PanelTabButtonTemplate` plus `PanelTemplates_*` for tabs, `InputBoxTemplate` for paste field, `InsetFrameTemplate` for text wells, `UIPanelButtonTemplate` and `UICheckButtonTemplate` for controls. Looks like the client and inherits UI scale, font scale, colorblind text.
+Since 1.23.0 the window wears a flat Plumber-style look: near-black warm-brown ground, thin bronze hairlines, a 30px title band with the tab row under it, text-only tabs (white active with an underline bar, gold idle), plaque section headers, a gold divider under the header, flat buttons and checkboxes that light under the mouse. All drawn from Blizzard textures, font objects, and this addon's own `Theme.lua` builders — no Plumber art or code ships. The templates still drive behavior (`ButtonFrameTemplate` for chrome, `PanelTabButtonTemplate`, `InputBoxTemplate`, `UIPanelScrollFrameTemplate`); `Theme.lua` hides their box art and draws flat over it, so a Blizzard rename costs the paint and never the widget. Inherits UI scale and font scale.
 
 No Ace, no LibStub registration. Minimap button since 1.5.0, hand-built with no library. Mixin calls guarded.
 
@@ -40,6 +40,8 @@ Click a group's label and its rows fold away, header stays with the count it is 
 
 `/warband` opens the window at 680x520, eight columns. It drags from a corner grip, size and position remembered.
 
+**Roster sidebar** (1.24.0): the tab keeps a persistent left sidebar, All plus one row per character with class color, class icon, compact vault and keystone status, then the account-wide resource rows. Clicking a row narrows the grid to that character; the selected character gets Great Vault slot buttons (`n/m`, locked dimmed gray, unlocked full white). A row's hover is the grid column header's tooltip, so the two cannot disagree. The grid itself, its rules (absent-is-not-zero, collapsible groups, no live reads), and the warbank footer are unchanged.
+
 ### Minimap Button
 
 Added 1.5.0, on by default. Click for the export string, right click for the Options tab, drag to move it round the ring. The face is the void crystal, the same texture the window wears as its portrait. Toggle in Options tab or `/warband minimap off`. The compartment entry stays as well, for the player who turned this button off.
@@ -48,8 +50,8 @@ Hover is the read: the full warband grid since 1.18.0, the same content the Rost
 
 ### Export Tab
 
-- Header: freshness line "6 characters, freshest 12m ago, warband bank 1h ago (by Vocnar)" so you know before copying
-- **The slice row** (1.19.0): `[ Whole warband ] [ This character ]`, and on the right the pager. The slice used to live behind `/warband copy current`, a command a player mid-dungeon does not type, so it is one click now. The button for the scope you are already on is disabled. The choice does not survive a close: the tab reopens on the whole warband, so a smaller export cannot leak into the next window.
+- Header: freshness line "6 characters, freshest 12m ago, warband bank 1h ago (by Vocnar)" so you know before copying. Plaque headers (1.23.0) name the string each tab holds; the export plaque follows the slice scope.
+- **The slice row** (1.19.0): `[ Whole warband ] [ This character ]`, and on the right the pager. The slice used to live behind `/warband copy current`, a command a player mid-dungeon does not type, so it is one click now. Since 1.24.0 the scope you are on is marked selected (bronze ground, bright edges) rather than disabled, which on this ground reads as broken. The choice does not survive a close: the tab reopens on the whole warband, so a smaller export cannot leak into the next window.
 - **The pager** (1.19.0), when the warband is larger than one bundle holds: `page 1 of 3  [ < ] [ > ]`, replacing the header line "page 1 of 3 — /warband copy 2 for the next 20". The arrows belong to the warband scope only; one character never pages. Both slash commands still work and are unchanged.
 - Character rows with traffic-light dots, then string in ScrollFrame plus multiline EditBox inside inset well:
   - `SetMaxLetters(0)`, `HighlightText` plus focus on 0-second timer after show, so `Ctrl+C` works with no drag, `[ Select all ]` recovers if you clicked elsewhere
@@ -83,7 +85,7 @@ Greys found here, not sent. Website copy is as old as last paste, vendor trash o
 
 ### Options Tab
 
-Native checkboxes over same `WarbandProDB.opts` slash commands write:
+A setting is one click since 1.24.0: the row and its box are two targets for the same toggle. Three panes under section headings parted by hairlines — Data / Automation / Display nav on the left, checkbox rows in the middle, the hovered or last-clicked option's name and description on the right. Same controls over the same `WarbandProDB.opts` the slash commands write:
 
 - Capture gear (`includeGear`), rescans immediately when turned on
 - Include item links (`includeLinks`), debug toggle previously only in SavedVariables
@@ -121,7 +123,7 @@ Gear 1.3.0: bag, bank, warbank entries carry name, quality, bind state, class an
 
 - Combat: panel blocks, red bar "cannot export in combat", queues reopen after `PLAYER_REGEN_ENABLED`
 - Combat: container and gear and talent scans hold off same way and flush when combat ends
-- No network calls. Ever. Check TOC, 17 files.
+- No network calls. Ever. Check TOC, 18 files.
 - Copy-only. You paste to your own account.
 
 ## Copy Difficulty

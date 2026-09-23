@@ -58,7 +58,7 @@ Every value keeps its own section freshness. Fresh under 6 hours, aging under 3 
 
 ## Files
 
-Seventeen Lua files: `WarbandPro.toc`, `Init.lua`, `Store.lua`, `Scan.lua`, `Instances.lua`, `Cooldowns.lua`, `Gear.lua`, `Perf.lua`, `Bundle.lua`, `Export.lua`, `Import.lua`, `Junk.lua`, `GearSet.lua`, `Roster.lua`, `UI.lua`, `Core.lua`, `Vendor/LibDeflate.lua`
+Eighteen Lua files: `WarbandPro.toc`, `Init.lua`, `Store.lua`, `Scan.lua`, `Instances.lua`, `Cooldowns.lua`, `Gear.lua`, `Perf.lua`, `Bundle.lua`, `Export.lua`, `Import.lua`, `Junk.lua`, `GearSet.lua`, `Roster.lua`, `Theme.lua`, `UI.lua`, `Core.lua`, `Vendor/LibDeflate.lua`
 
 ## More
 
