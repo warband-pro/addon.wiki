@@ -3,11 +3,13 @@
 ## Copy
 
 ```
-/warband                # panel, Export tab
+/warband                # panel, To warband.pro tab
 /warband roster          # panel, Roster tab, the grid
-/warband junk           # panel, Import tab, clear-out list plus gear sets
+/warband import          # panel, From warband.pro tab, clear-out list plus gear sets (also junk)
 /warband options        # panel, Options tab
 /warband equip          # equip stored set for current spec, no window
+/warband equip raid|mplus|delve   # the set for that kind of night
+/warband help           # this list, in game
 /warband copy           # bundle wb1! multi-character default
 /warband copy 2         # next twenty, for warbands over 20 characters
 /warband copy current   # one character
@@ -22,7 +24,7 @@ Flow: `/warband` -> auto-focused and highlighted -> `Ctrl+C`. `Esc` closes.
 
 ## UI
 
-One frame, `WarbandProFrame`, four tabs under a title band: Roster, Export, Import, Options. `/warband` and the compartment open Export, `/warband roster` opens Roster, `/warband junk` opens Import, `/warband options` opens Options. Esc closes via `UISpecialFrames`, window drags, clamps to screen.
+One frame, `WarbandProFrame`, four tabs under a title band: Roster, To warband.pro, From warband.pro, Options. The middle two still do what their old names said: export and import. `/warband` and the compartment open To warband.pro, `/warband roster` opens Roster, `/warband import` (also `junk`) opens From warband.pro, `/warband options` opens Options. Since 1.25.0 the toggle keybind closes the window as well as opening it, even while a text box has the caret. Esc closes via `UISpecialFrames`, window drags, clamps to screen.
 
 Since 1.23.0 the window wears a flat Plumber-style look: near-black warm-brown ground, thin bronze hairlines, a 30px title band with the tab row under it, text-only tabs (white active with an underline bar, gold idle), plaque section headers, a gold divider under the header, flat buttons and checkboxes that light under the mouse. All drawn from Blizzard textures, font objects, and this addon's own `Theme.lua` builders. No Plumber art or code ships. The templates still drive behavior (`ButtonFrameTemplate` for chrome, `PanelTabButtonTemplate`, `InputBoxTemplate`, `UIPanelScrollFrameTemplate`); `Theme.lua` hides their box art and draws flat over it, so a Blizzard rename costs the paint and never the widget. Inherits UI scale and font scale.
 
@@ -46,7 +48,7 @@ Click a group's label and its rows fold away, header stays with the count it is 
 
 Added 1.5.0, on by default. Click for the export string, right click for the Options tab, drag to move it round the ring. The face is the void crystal, the same texture the window wears as its portrait. Toggle in Options tab or `/warband minimap off`. The compartment entry stays as well, for the player who turned this button off.
 
-Hover is the read: the full warband grid since 1.18.0, the same content the Roster tab draws, in the style of the SavedInstances hover. The hover reads; the tab acts.
+Hover is the read: the full warband grid since 1.18.0, the same content the Roster tab draws, in the style of the SavedInstances hover. Since 1.25.0 clicking the hover opens the Roster tab. The hover reads; the tab acts.
 
 ### Export Tab
 
@@ -55,7 +57,7 @@ Hover is the read: the full warband grid since 1.18.0, the same content the Rost
 - **The pager** (1.19.0), when the warband is larger than one bundle holds: `page 1 of 3  [ < ] [ > ]`, replacing the header line "page 1 of 3 — /warband copy 2 for the next 20". The arrows belong to the warband scope only; one character never pages. Both slash commands still work and are unchanged.
 - Character rows with traffic-light dots, then string in ScrollFrame plus multiline EditBox inside inset well:
   - `SetMaxLetters(0)`, `HighlightText` plus focus on 0-second timer after show, so `Ctrl+C` works with no drag, `[ Select all ]` recovers if you clicked elsewhere
-  - `OnTextChanged` reverts typing, this box is copy from, broken paste must never reach site
+  - `OnTextChanged` reverts typing, this box is copy from, broken paste must never reach site. Since 1.25.0 a site string (`wbc1!` or `wbg1!`) pasted here is handed to the From warband.pro reader instead of reverting, and a refused paste stays selected so the next replaces it.
 - Footer: wire name, bytes on wire from bytes of JSON, and past `ns.SOFT_BYTES` the word "large" plus a `[ Just this character ]` button beside `[ Select all ]` (1.19.0). It is the same offer as the slice row's second button, and a second door onto it at the moment the warning lands. Hidden in the smaller scope, where the cap is not in play.
 
 ### Import Tab
@@ -67,7 +69,7 @@ Everything warband.pro sends back in one box, one string. Native `InputBoxTempla
 - One status line: `3 to equip · 1 already worn · 1 missing (1 in your bank) · set from 2h ago`, plus each item's estimated gain since 1.14.0 (`+2.1% est.` per piece, summed in the status line).
 - One row per item on the wire since 1.10.0, in slot order: icon, slot (`ring 2`, `main hand`), name in quality color with item level, and where it is right now: `worn`, `in bags` (the button will equip it), `in your bank` or `not in your bags` (an errand first). Hovering a row opens the client's own item tooltip off the wire's item string.
 - One `[Equip N & save set]` button. Counts come from a resolve at render time, so it never promises an equip it cannot find. The equip runs under the player's click, the server verifies it, and only then the Equipment Manager set saves. The set is named for the spec with the spec's icon since 1.11.0 (`Protection`, not a branded name).
-- One setup per spec since 1.8.0. Switching spec switches which set the row offers, no dropdown. When the setup belongs to another spec the row says so and names the count stored for others. `/warband equip` is the same button without the window, bindable to an action bar. Since 1.15.0 a spec can carry one setup per kind of night (`raid`, `mplus`, `delve`): `/warband equip` uses the default, `/warband equip raid` reads the raid kit. A night with no set answers nothing rather than falling back to another.
+- One setup per spec since 1.8.0. Switching spec switches which set the row offers, no dropdown. When the setup belongs to another spec the row says so and names the count stored for others. `/warband equip` is the same button without the window, bindable to an action bar. Since 1.15.0 a spec can carry one setup per kind of night (`raid`, `mplus`, `delve`): `/warband equip` uses the default, `/warband equip raid` reads the raid kit. A night with no set answers nothing rather than falling back to another. The equip receipt ends by asking for a fresh export, because the site cannot see the equip until one lands (1.25.0).
 
 Junk rows under it: one row per resolved item with quality-colored name, item level, reason (`cannot wear` / `N behind` / `grey` / `already wearing one` / `you own a better one`), then `[Sell]` and, for enchanters, secure `[Disenchant]`.
 
