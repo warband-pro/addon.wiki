@@ -30,10 +30,12 @@ Wire details for all three live in [[Contract]] under the return direction. `src
 
 ## Validation
 
-Client-side before D1 write:
+Client-side before D1 write. Since app 2.41.0 every rejection names the side to fix: the addon, the paste, or the site.
 
-- Not `wb1!` -> if `wb0!` then "That is Camp DNA, not inventory, use Share tab" else if `wbc1!` then "That is cleanup string for addon, paste into /warband junk" else "Does not look like wb1!, run /warband copy again"
-- Over 20 characters or over 1 MB decoded -> "Too large, try single-character"
+- Wrong box: a `wbc1!` or `wbg1!` string is told it belongs to the addon's From warband.pro tab (`/warband import`), not this box, which takes the export the addon makes (`wb1!`). A `wb0!` is told it is a camp share link, not an addon bundle.
+- Wire ahead of the site: a newer bundle version than this site reads (`wb2!`) is told the site is behind the addon and will read it after its next update, never "update the addon". Only a wire older than the site reads points at the addon.
+- Empty or damaged pastes say so and point at `/warband`: "paste the string from /warband first", "copy it again in game with /warband". A bundle with no characters says "log in on a character, then /warband".
+- Over 20 characters or over 1 MB decoded: "Too large, try /warband copy current".
 - Missing characters not deleted -> keeps old snapshot aging red. Staleness lowers confidence, never deletes.
 - One character 39 KB JSON 8.6 KB wire, 6 154 KB / 26 KB, 20 cap 474 KB / 73 KB. 4-7 KB figure is slim with no per-item lists.
 
