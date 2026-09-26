@@ -17,6 +17,16 @@
 6. Receipt: one line per character, printed in waves like `$` output, held 6 seconds, decayed in 4 steps, removed. **Since 2026-09-01 it reports progress, not arrival**: `raid vault slot 1 · level 79 -> 80`, at most two clauses, ranked so a vault slot outranks a gold delta. Gold is the fallback when nothing moved.
 7. Nothing reloads. Only the block's own freshness line is stamped. Reload would discard the receipt (what the overlay version did).
 
+## Paste First
+
+Pasting before a camp is picked is the order the addon itself teaches: install, copy, paste, then pick. The import stores under the account either way, and three surfaces acknowledge it so the paste never reads as wasted.
+
+- The setup card's third step renders done once an export has landed, and flips live on `wb:import` while the card is on screen.
+- The import hint routes a camp-less paste onward to `/characters`.
+- The `/characters` first-run line says the export is in.
+
+With no camp, nothing can rank, so each note points onward to the camp.
+
 ## The Answer Goes Back
 
 One `wbc1!` string, three sections per character, four since 1.15.0. The site answers the question the import raised, and the addon acts on it in game under the player's click.
